@@ -1,0 +1,89 @@
+{
+  "llm": {
+    "qwen3:0.6b": {
+      "model": "qwen3:0.6b",
+      "audit_accuracy": "2/4",
+      "audit_avg_s": 2.16,
+      "urdu_s": 1.81,
+      "urdu_script_ratio": 0.0,
+      "urdu_sample": "\"Right to erasure\" under GDPR means that customers can request their personal data to be removed from databases or systems, ensuring their data is not stored or used for any purpose beyond what was originally agreed upon. It empowers individuals to control how their information is shared and used.",
+      "roman_s": 0.51,
+      "roman_translation": "What is the HIPAA compliance status of my clinic?"
+    },
+    "qwen3:1.7b": {
+      "model": "qwen3:1.7b",
+      "audit_accuracy": "2/4",
+      "audit_avg_s": 3.25,
+      "urdu_s": 4.52,
+      "urdu_script_ratio": 1.0,
+      "urdu_sample": "گریڈی پر ایک کاروبار کا \"حق تکمیل\" ہے جس کا مطلب ہے کہ کسی کاروبار کو اپنی اطلاعات کو ہٹانے کا حق دیا جا سکتا ہے۔",
+      "roman_s": 0.76,
+      "roman_translation": "Is my clinic's intake form compliant with HIPAA?"
+    },
+    "gemma3:4b": {
+      "model": "gemma3:4b",
+      "audit_accuracy": "2/4",
+      "audit_avg_s": 6.12,
+      "urdu_s": 11.37,
+      "urdu_script_ratio": 0.92,
+      "urdu_sample": "GDPR میں \"حذف کا حق\" کا مطلب ہے کہ اگر آپ اپنی ذاتی معلومات (personal data) کو کسی کمپنی کے پاس رکھتے ہیں، تو آپ اس کمپنی سے کہہ سکتے ہیں کہ وہ آپ کی معلومات کو مکمل طور پر ڈیलीट کر دیں، جیسے آپ نے کبھی ان سے رابطہ نہیں کیا تھا۔  اس کا مطلب ہے کہ کمپنی آپ کی معلومات کو ذخیرہ نہیں کر سکے گی اور اسے خ",
+      "roman_s": 1.88,
+      "roman_translation": "Does my clinic's intake form comply with HIPAA?"
+    },
+    "qwen3:4b-instruct": {
+      "model": "qwen3:4b-instruct",
+      "audit_accuracy": "3/4",
+      "audit_avg_s": 5.98,
+      "urdu_s": 25.33,
+      "urdu_script_ratio": 0.98,
+      "urdu_sample": "GDPR میں 'ڈیلیٹ کے حق' کا مطلب ہے کہ کسی کسی کی ڈیٹا کو کسی بھی وقت اور کسی بھی ویژن میں مکمل طور پر ہٹا دیا جا سکتا ہے۔ اس کا مطلب ہے کہ اگر کسی کسی کو ڈیٹا دیا گیا ہو تو وہ اس کو اپنے ہاتھ سے ہٹا سکتے ہیں۔ اس کا مطلب ہے کہ وہ اپنے ڈیٹا کو کسی بھی وقت خود ہٹا سکتے ہیں۔",
+      "roman_s": 2.05,
+      "roman_translation": "Is my clinic's intake form compliant with HIPAA or not?"
+    },
+    "gemma3:1b": {
+      "model": "gemma3:1b",
+      "audit_accuracy": "2/4",
+      "audit_avg_s": 2.15,
+      "urdu_s": 3.59,
+      "urdu_script_ratio": 0.68,
+      "urdu_sample": "جی ہاں، یہاں اردو میں بتائیے گا:\n\nGDPR (General Data Protection Regulation) میں ایک بنیادی حق ہے کہ کسی شخص کو اپنے ڈیٹا (data) کی عدم ضروری شناخت (unnecessary disclosure) کی درخواست کرسکی۔ اگر کسی شخص نے درخواست کی تو، ان کے ڈیٹا کو غیرقابل्यता (right to erasure) سے معвърج کر دیا جائے گا، یعنی وہ ت",
+      "roman_s": 0.62,
+      "roman_translation": "Does my clinic’s intake form comply with HIPAA regulations?"
+    }
+  },
+  "embed": {
+    "embeddinggemma": {
+      "model": "embeddinggemma",
+      "top1": {
+        "en": "2/2",
+        "ur": "6/6",
+        "roman": "2/4"
+      },
+      "mrr": 0.871,
+      "ms_per_query": 70,
+      "ms_per_passage": 52
+    },
+    "paraphrase-multilingual": {
+      "model": "paraphrase-multilingual",
+      "top1": {
+        "en": "2/2",
+        "ur": "6/6",
+        "roman": "2/4"
+      },
+      "mrr": 0.896,
+      "ms_per_query": 45,
+      "ms_per_passage": 43
+    },
+    "nomic-embed-text": {
+      "model": "nomic-embed-text",
+      "top1": {
+        "en": "1/2",
+        "ur": "0/6",
+        "roman": "2/4"
+      },
+      "mrr": 0.46,
+      "ms_per_query": 44,
+      "ms_per_passage": 37
+    }
+  }
+}

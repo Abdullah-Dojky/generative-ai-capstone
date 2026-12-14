@@ -1,0 +1,26 @@
+{
+ "GDPR": {
+  "hash": "24d1df70a2bbf27f",
+  "provisions": 99,
+  "chunks": 300,
+  "indexed": "2026-12-14 15:24",
+  "source": "https://gdpr-info.eu/ (official text of Regulation (EU) 2016/679)",
+  "amended": ""
+ },
+ "HIPAA": {
+  "hash": "900cc520d98fd3e0",
+  "provisions": 96,
+  "chunks": 534,
+  "indexed": "2026-12-14 15:25",
+  "source": "https://www.ecfr.gov/ (Electronic Code of Federal Regulations API)",
+  "amended": "2026-11-19"
+ },
+ "PDPB": {
+  "hash": "9d23f4f6cd57bcbe",
+  "provisions": 59,
+  "chunks": 126,
+  "indexed": "2026-12-14 15:26",
+  "source": "https://moitt.gov.pk/ (Final Draft Personal Data Protection Bill, May 2023)",
+  "amended": ""
+ }
+}

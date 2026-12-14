@@ -1,0 +1,189 @@
+# 🛡️ Nigran AI: Autonomous Regulatory Compliance & Audit Agent
+
+> *Nigran (نگران) means "the one who oversees" in Urdu.*
+
+Small businesses, clinics and fintech startups pay auditors to check whether their contracts, intake forms
+and privacy policies follow the law. **Nigran** does a strict first-pass audit on a normal laptop, fully
+offline:
+
+1. Upload a document (PDF, DOCX, TXT, Markdown or HTML, in English or Urdu).
+2. A team of **7 cooperating AI agents** breaks it into clauses, finds out which laws apply, retrieves the
+   exact legal text through an **MCP server**, judges every requirement, cross-examines its own verdicts
+   and scores the risk.
+3. You get a **compliance report** in **English, Urdu (اردو) or Roman Urdu**: a score, risk level, the
+   evidence quoted from your document, the text of the law, and a concrete fix for every gap.
+4. Ask follow-up questions in any of the three languages. The chat answers from the law and your
+   document, with citations.
+
+All models run locally in **Ollama** (`qwen3:1.7b`, `gemma3:4b`, `embeddinggemma`). No cloud API, no
+API key, and no data leaves the machine.
+
+| | Covered |
+|---|---|
+| 🇪🇺 **GDPR** | Regulation (EU) 2016/679, all 99 articles |
+| 🇺🇸 **HIPAA** | 45 CFR Parts 160 and 164 (Privacy, Security and Breach Notification Rules), **live from the eCFR API** |
+| 🇵🇰 **PDPB** | Pakistan Personal Data Protection Bill 2023 (MoITT final draft), all 59 sections |
+| Documents | privacy policies / notices, intake & consent forms, contracts (DPA, BAA, vendor agreements) |
+| Checklist | 46 strict requirements, each tied to a provision, a grading rubric and a fix in 3 languages |
+
+---
+
+## Quick start (Windows)
+
+Requirements: Python 3.11+ and [Ollama](https://ollama.com/download).
+
+```powershell
+setup.bat      # one time: venv, packages, models (~4.5 GB), knowledge base from the live sources
+run.bat        # starts the fast Ollama server + the web app at http://localhost:8501
+```
+
+Manual / other OS:
+
+```bash
+python -m venv .venv && .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+ollama pull qwen3:1.7b && ollama pull gemma3:4b && ollama pull embeddinggemma
+python scripts/build_kb.py       # download GDPR / HIPAA / PDPB and build ChromaDB
+python run.py                    # or: streamlit run app.py
+```
+
+Command line and MCP:
+
+```powershell
+python scripts/audit_cli.py data/samples/clinic_intake_form.md --lang ur --out report.md
+python -m nigran.mcp_server      # the regulatory MCP server on its own (see docs/mcp.md)
+```
+
+---
+
+## Architecture
+
+```
+                       ┌──────────────────────── LangGraph state machine ────────────────────────┐
+ Document ──► 1 Coordinator ──► 2 Document Analyst ──► 3 Regulatory Researcher ──► 4 Compliance Auditor
+ (EN / UR)    language, type,     clauses, hybrid        RAG over 2 sources:          verdict per requirement
+              which laws apply    multilingual index     law (via MCP) + document     (parallel, JSON schema)
+                                                                 │                          │      ▲
+                                                                 │                          ▼      │ re-check
+                                                        ┌────────▼────────┐          5 Critic ─────┘ (max 1 round)
+                                                        │  MCP server     │          verifies quotes, challenges
+                                                        │ nigran-         │          doubtful verdicts
+                                                        │ regulatory      │                 │
+                                                        └────────┬────────┘                 ▼
+                                                        ChromaDB + BM25 ◄── sync ── 6 Risk Analyst ──► 7 Report Writer
+                                                        GDPR·HIPAA·PDPB    live      weighted score      EN / اردو / Roman
+                                                                         sources
+
+ Chat:  question ─► Language agent ─► Router ─► Retrievers (law via MCP │ document │ audit findings) ─► Answer agent
+```
+
+| # | Agent | What it does | LLM? |
+|---|---|---|---|
+| 1 | **Coordinator** | Detects language, classifies the document type, decides which laws apply. The LLM decision is combined with keyword evidence so a law the text clearly triggers is never dropped | qwen3:1.7b |
+| 2 | **Document Analyst** | Heading-aware clause segmentation; builds a dense + BM25 index; profiles sensitive data (health, CNIC, financial, biometric, children) | embeddings |
+| 3 | **Regulatory Researcher** | Gets the checklist and the exact provision text **through MCP tools**; retrieves the best document clauses per requirement (English + Urdu query variants, keyword-aware rerank) | embeddings |
+| 4 | **Compliance Auditor** | One structured JSON verdict per requirement: passage id, exact quote, reason, `met / partial / missing`. Runs 4 in parallel. A deterministic **absence detector** settles clearly missing topics without a model call | qwen3:1.7b |
+| 5 | **Critic** | Reflection and hallucination guard: checks that each quote really exists in the document, challenges doubtful verdicts and sends them back to the Auditor (bounded loop), and downgrades any unverifiable "met" | rules |
+| 6 | **Risk Analyst** | Severity-weighted score (critical 10, high 6, medium 3, low 1) per law and overall, risk level, ranked priorities. Deterministic, so reproducible | no |
+| 7 | **Report Writer** | Executive summary in the chosen language from verified facts only, with a script check and a template fallback | qwen3:1.7b / gemma3:4b |
+| 8 | **Q&A agents** | Language -> Router -> parallel Retrievers -> cited English answer -> Translator (Urdu / Roman Urdu), streamed | qwen3:1.7b + gemma3:4b |
+
+### Multilingual design
+
+* **Detection:** rule-based (Arabic-script ratio; a Roman-Urdu function-word lexicon). Instant.
+* **Retrieval:** `embeddinggemma` maps Urdu and English into one space, so an Urdu question or an Urdu
+  document matches English law text. BM25 keyword lists include Urdu terms. Roman Urdu questions are
+  translated to English first, because no small embedder handles Roman Urdu well (see the benchmark).
+* **Generation:** statuses, titles and fixes are stored in all three languages in the checklist
+  (no translation errors). Only free-text prose is generated. The report summary is written by `gemma3:4b`
+  for Urdu and Roman Urdu and by `qwen3:1.7b` for English. Chat answers are always reasoned in English
+  (the small model cites best there) and then a separate **Translator agent** (`gemma3:4b`, few-shot,
+  legal glossary) rewrites them, keeping the `[n]` citations.
+* **Script guard:** any Hindi, Bengali, Cyrillic or CJK characters a small model drifts into are removed,
+  and a summary in the wrong script is regenerated once and then replaced by the verified template.
+  The Urdu report renders right-to-left.
+
+### Guardrails against hallucination
+
+* The auditor sees only retrieved passages and must quote one; the Critic verifies the quote against the
+  document text (exact or ≥ 80 % token overlap).
+* A "met" verdict that cannot be verified is downgraded to "partial", so the report never claims
+  compliance on invented evidence.
+* Bounded reflection (`NIGRAN_MAX_REFLECTION=1`), LangGraph recursion limit, JSON-schema constrained
+  decoding, capped output tokens.
+* Scores come from deterministic code, not from the LLM.
+
+---
+
+## Evaluation
+
+`python eval/run_eval.py` runs the full pipeline on 5 sample documents (66 hand-labelled requirement
+verdicts in `eval/gold.json`; acceptable labels are listed where a reasonable auditor could differ).
+
+| Metric | Result |
+|---|---|
+| Verdict accuracy (66 requirements, 5 documents) | **0.788** |
+| Strict accuracy (first gold label only) | 0.727 |
+| False "compliant" verdicts | **1 of 66** |
+| False alarms ("missing" when present) | 0 |
+| Verdicts with a verified quote (grounded) | 1.0 |
+| Document type / law detection | 5/5, recall 1.0 |
+| Time per requirement (CPU only) | 4.3 s |
+
+How we got there:
+
+| Version | Change | Accuracy | False compliance | s / req |
+|---|---|---|---|---|
+| v1 | baseline | 0.591 | 5 | 5.03 |
+| v2 | keyword rerank + absence detector | 0.727 | 2 | 3.47 |
+| v2 + gemma3:4b auditor | bigger model | 0.682 | 3 | 7.77 |
+| v3 | Critic: vague wording, keyword grounding | 0.758 | 1 | 4.78 |
+| v4 (final) | Urdu keywords for every requirement | 0.788 | 1 | 4.28 |
+
+The pipeline mattered more than model size: the 4B auditor was worse and twice as slow. Details in
+[docs/report.md](docs/report.md).
+
+Unit and integration tests: `pytest -q` (language detection, parsing, retrieval fusion, quote
+verification, risk levels, checklist integrity, MCP tools).
+
+## Project structure
+
+```
+app.py                        Streamlit UI (audit, multilingual chat, regulation browser, architecture)
+run.py / run.bat / setup.bat  launchers
+nigran/
+  config.py                   all settings (env / .env)
+  llm.py                      Ollama client: chat, JSON-schema output, streaming, embeddings
+  language.py                 EN / Urdu / Roman Urdu detection, UI strings
+  documents.py                PDF / DOCX / HTML / TXT parsing, clause segmentation, document index
+  retrieval.py                hybrid retrieval (dense + BM25 + RRF)
+  kb.py                       regulatory knowledge base (ChromaDB)
+  regtools.py                 regulatory tool functions (shared by MCP and in-process)
+  mcp_server.py               MCP server "nigran-regulatory"
+  mcp_client.py               synchronous MCP client used by the agents
+  graph.py                    LangGraph workflow
+  report.py                   Markdown / HTML / JSON reports
+  agents/                     coordinator, analyst, researcher, auditor, critic, risk, reporter, qa,
+                              translator, prompts
+  regulations/fetchers.py     live fetchers (gdpr-info.eu, eCFR API, MoITT PDF)
+  regulations/checklists.py   46 requirements with rubric, citation, severity, trilingual fixes
+data/samples/                 5 fictional test documents (one in Urdu)
+eval/                         gold labels, evaluation runner, results
+scripts/                      build_kb.py, audit_cli.py, ask.py (chat from the terminal), benchmark_models.py
+docs/                         model_selection.md, mcp.md, report.md
+tests/                        pytest suite
+```
+
+## Limitations
+
+* An automated pre-audit, **not legal advice**. It checks what a document *says*, not what an
+  organisation *does*.
+* Pakistan's PDPB is still a **draft bill**. Re-sync when the enacted Act is published.
+* Small CPU models make mistakes. The evaluation section shows how often, and the Critic and absence
+  detector exist to catch the most harmful ones (false "compliant" verdicts).
+* Scanned (image-only) PDFs need OCR first.
+
+## Credits
+
+CS4106 Generative AI capstone. Built with Ollama, LangGraph, the MCP Python SDK, ChromaDB, rank-bm25 and
+Streamlit. Law texts: gdpr-info.eu (EU GDPR), eCFR (US HHS rules), Ministry of IT & Telecom Pakistan (PDPB draft).

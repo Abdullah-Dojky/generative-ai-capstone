@@ -1,0 +1,68 @@
+{
+  "_about": "Hand-labelled ground truth for the sample documents. Each requirement lists the acceptable statuses; the first one is the primary (strict) label. doc_type and frameworks are the gold answer for the Coordinator.",
+  "documents": [
+    {
+      "file": "fintech_privacy_policy.md",
+      "doc_type": "privacy_notice",
+      "frameworks": ["GDPR", "PDPB"],
+      "coordinator_must_include": ["PDPB"],
+      "labels": {
+        "GDPR-N01": ["met"], "GDPR-N02": ["missing"], "GDPR-N03": ["met", "partial"],
+        "GDPR-N04": ["missing", "partial"], "GDPR-N05": ["met"], "GDPR-N06": ["partial"],
+        "GDPR-N07": ["partial"], "GDPR-N08": ["partial"], "GDPR-N09": ["partial"],
+        "GDPR-N10": ["missing"], "GDPR-N11": ["missing"], "GDPR-N12": ["met"],
+        "GDPR-N13": ["partial"], "GDPR-N14": ["met", "partial"], "GDPR-C02": ["missing", "partial"],
+        "PDPB-01": ["partial"], "PDPB-02": ["met"], "PDPB-03": ["missing", "partial"],
+        "PDPB-04": ["partial"], "PDPB-05": ["partial"], "PDPB-06": ["partial"],
+        "PDPB-07": ["partial", "missing"], "PDPB-08": ["missing"], "PDPB-09": ["missing"],
+        "PDPB-10": ["met", "partial"], "PDPB-11": ["missing", "partial"]
+      }
+    },
+    {
+      "file": "clinic_intake_form.md",
+      "doc_type": "consent_form",
+      "frameworks": ["HIPAA", "PDPB"],
+      "coordinator_must_include": ["HIPAA", "PDPB"],
+      "labels": {
+        "HIPAA-A01": ["met", "partial"], "HIPAA-A02": ["partial"], "HIPAA-A03": ["missing"],
+        "HIPAA-A04": ["missing"],
+        "PDPB-01": ["partial", "missing"], "PDPB-03": ["partial", "missing"], "PDPB-07": ["missing"],
+        "PDPB-09": ["partial", "missing"], "PDPB-10": ["partial", "missing"]
+      }
+    },
+    {
+      "file": "saas_data_processing_agreement.md",
+      "doc_type": "contract",
+      "frameworks": ["GDPR", "PDPB"],
+      "coordinator_must_include": ["GDPR"],
+      "labels": {
+        "GDPR-N13": ["met"], "GDPR-P01": ["met"], "GDPR-P02": ["met"], "GDPR-P03": ["met"],
+        "GDPR-P04": ["partial"], "GDPR-P05": ["met"], "GDPR-P06": ["met"], "GDPR-P07": ["missing"],
+        "PDPB-05": ["met", "partial"], "PDPB-06": ["met"], "PDPB-07": ["met", "partial"],
+        "PDPB-08": ["partial", "missing"]
+      }
+    },
+    {
+      "file": "hipaa_notice_of_privacy_practices.md",
+      "doc_type": "privacy_notice",
+      "frameworks": ["HIPAA"],
+      "coordinator_must_include": ["HIPAA"],
+      "labels": {
+        "HIPAA-N01": ["met"], "HIPAA-N02": ["met"], "HIPAA-N03": ["met"], "HIPAA-N04": ["met"],
+        "HIPAA-N05": ["met"], "HIPAA-N06": ["met"], "HIPAA-N07": ["met"], "HIPAA-N08": ["met"]
+      }
+    },
+    {
+      "file": "urdu_privacy_notice.md",
+      "doc_type": "privacy_notice",
+      "frameworks": ["PDPB"],
+      "coordinator_must_include": ["PDPB"],
+      "labels": {
+        "PDPB-01": ["partial"], "PDPB-02": ["met"], "PDPB-03": ["partial", "missing"],
+        "PDPB-04": ["partial"], "PDPB-05": ["missing"], "PDPB-06": ["met"], "PDPB-07": ["missing"],
+        "PDPB-08": ["missing"], "PDPB-09": ["missing", "partial"], "PDPB-10": ["missing"],
+        "PDPB-11": ["partial", "missing"]
+      }
+    }
+  ]
+}

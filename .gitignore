@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/chroma/
+.env
+data/regulations/raw/
+data/reports/
+.claude/

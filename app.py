@@ -1,0 +1,391 @@
+"""Nigran AI - Streamlit control panel.
+
+    streamlit run app.py        (or: python run.py, which also starts the fast Ollama server)
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import streamlit as st
+
+from nigran import config, llm
+from nigran.language import LANGS, RISK, STATUS, is_rtl, label, t
+from nigran.regulations.checklists import BY_ID, DOC_TYPES
+
+st.set_page_config(page_title="Nigran AI - Compliance Audit Agent", page_icon="🛡️", layout="wide")
+
+# ----------------------------------------------------------------------------- app-specific text
+TXT = {
+    "lang": {"en": "Language", "ur": "زبان", "roman": "Zaban"},
+    "tab_audit": {"en": "🔍 Audit a document", "ur": "🔍 دستاویز کا آڈٹ", "roman": "🔍 Document ka audit"},
+    "tab_chat": {"en": "💬 Ask Nigran", "ur": "💬 نگران سے پوچھیں", "roman": "💬 Nigran se poochein"},
+    "tab_laws": {"en": "📚 Regulations", "ur": "📚 قوانین", "roman": "📚 Qawaneen"},
+    "tab_how": {"en": "🧠 How it works", "ur": "🧠 یہ کیسے کام کرتا ہے", "roman": "🧠 Ye kaise kaam karta hai"},
+    "upload": {"en": "Upload a document (PDF, DOCX, TXT, MD, HTML)", "ur": "دستاویز اپ لوڈ کریں (PDF, DOCX, TXT, MD, HTML)",
+               "roman": "Document upload karein (PDF, DOCX, TXT, MD, HTML)"},
+    "or_sample": {"en": "...or try a sample document", "ur": "...یا نمونے کی دستاویز آزمائیں", "roman": "...ya sample document try karein"},
+    "run": {"en": "Run compliance audit", "ur": "تعمیلی آڈٹ شروع کریں", "roman": "Compliance audit shuru karein"},
+    "auto": {"en": "Auto (Coordinator decides)", "ur": "خودکار (کوآرڈینیٹر فیصلہ کرے)", "roman": "Auto (Coordinator faisla kare)"},
+    "agents_working": {"en": "Agents at work...", "ur": "ایجنٹس کام کر رہے ہیں...", "roman": "Agents kaam kar rahe hain..."},
+    "done": {"en": "Audit complete", "ur": "آڈٹ مکمل", "roman": "Audit mukammal"},
+    "ask_ph": {"en": "Ask about GDPR, HIPAA, Pakistan's PDPB or your document...",
+               "ur": "GDPR، HIPAA، پاکستان کے PDPB یا اپنی دستاویز کے بارے میں پوچھیں...",
+               "roman": "GDPR, HIPAA, Pakistan ke PDPB ya apne document ke bare mein poochein..."},
+    "sources": {"en": "Sources", "ur": "حوالہ جات", "roman": "Hawala jaat"},
+    "download": {"en": "Download report", "ur": "رپورٹ ڈاؤن لوڈ کریں", "roman": "Report download karein"},
+    "filter": {"en": "Show", "ur": "دکھائیں", "roman": "Dikhayein"},
+    "gaps_only": {"en": "Gaps only", "ur": "صرف خامیاں", "roman": "Sirf khamiyan"},
+    "all": {"en": "All", "ur": "سب", "roman": "Sab"},
+    "trace": {"en": "Agent trace & MCP tool calls", "ur": "ایجنٹ ٹریس اور MCP کالز", "roman": "Agent trace aur MCP calls"},
+    "examples": {"en": "Try:", "ur": "مثالیں:", "roman": "Misalein:"},
+}
+
+
+def L(key: str) -> str:
+    d = TXT.get(key)
+    return (d.get(lang) or d["en"]) if d else t(key, lang)
+
+
+EXAMPLES = {
+    "en": ["How fast must a data breach be reported under GDPR and Pakistan's PDPB?",
+           "What must a HIPAA authorization form contain?", "What should I fix first in my document?"],
+    "ur": ["ڈیٹا لیک ہونے کی صورت میں کتنے گھنٹوں میں اطلاع دینی ضروری ہے؟",
+           "بچوں کا ڈیٹا جمع کرنے کے لیے کیا شرائط ہیں؟", "میری دستاویز میں سب سے پہلے کیا درست کروں؟"],
+    "roman": ["Kya customer apna data delete karwa sakta hai? Kitne din mein?",
+              "HIPAA authorization form mein kya kya hona chahiye?", "Mere document mein sab se pehle kya theek karun?"],
+}
+
+# ----------------------------------------------------------------------------- styling
+st.markdown("""
+<style>
+.block-container{padding-top:1.4rem}
+.urdu, .urdu *{direction:rtl;text-align:right;font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu','Urdu Typesetting','Segoe UI',sans-serif;line-height:2.1;font-size:1.08rem}
+.hero{background:linear-gradient(135deg,#0f3d3e 0%,#14625f 60%,#1f8a70 100%);color:#fff;padding:1.2rem 1.5rem;border-radius:14px;margin-bottom:1rem}
+.hero h1{color:#fff;margin:0;font-size:1.75rem}.hero p{margin:.35rem 0 0;opacity:.92}
+.pill{display:inline-block;padding:.12rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600;margin-right:.25rem}
+.met{background:#dcfce7;color:#166534}.partial{background:#fef3c7;color:#92400e}.missing{background:#fee2e2;color:#991b1b}
+.sev-critical{background:#7f1d1d;color:#fff}.sev-high{background:#c2410c;color:#fff}.sev-medium{background:#ca8a04;color:#fff}.sev-low{background:#64748b;color:#fff}
+.agent{display:inline-block;padding:.35rem .7rem;margin:.15rem;border-radius:8px;background:#f1f5f9;color:#475569;font-size:.85rem;border:1px solid #e2e8f0}
+.agent.on{background:#14625f;color:#fff;border-color:#14625f}.agent.done{background:#dcfce7;color:#166534;border-color:#86efac}
+.quote{border-left:3px solid #14625f;padding:.3rem .7rem;background:#f8fafc;border-radius:4px}
+.law{font-size:.88rem;color:#334155;background:#f8fafc;padding:.5rem .8rem;border-radius:6px;white-space:pre-wrap}
+</style>""", unsafe_allow_html=True)
+
+
+# ----------------------------------------------------------------------------- resources
+@st.cache_resource(show_spinner="Starting the regulatory MCP server...")
+def get_tools():
+    from nigran.mcp_client import connect
+    return connect()
+
+
+@st.cache_resource(show_spinner=False)
+def warm():
+    llm.warmup()
+    return True
+
+
+def wrap(text: str, lng: str) -> str:
+    import html
+    body = html.escape(text).replace("\n", "<br>")
+    return f'<div class="urdu">{body}</div>' if is_rtl(lng) else f"<div>{body}</div>"
+
+
+# ----------------------------------------------------------------------------- sidebar
+with st.sidebar:
+    lang = st.radio("🌐 Language / زبان", list(LANGS), format_func=lambda k: LANGS[k], horizontal=False,
+                    key="lang")
+    st.divider()
+    health = llm.health()
+    tools = get_tools() if health["ollama"] else None
+    st.markdown("**System**")
+    st.markdown(f"{'🟢' if health['ollama'] else '🔴'} Ollama `{health.get('url', '')}`"
+                + (" · parallel x4" if health.get("parallel_server") else ""))
+    st.markdown(f"{'🟢' if health['llm'] else '🔴'} Agents LLM `{config.LLM_MODEL}`")
+    st.markdown(f"{'🟢' if health['embed'] else '🔴'} Embeddings `{config.EMBED_MODEL}`")
+    st.markdown(f"🟢 Writer (ur/roman) `{config.writer_model('ur')}`")
+    if tools is not None:
+        st.markdown(f"🟢 Regulatory tools via **{tools.transport}**")
+    if not health["ollama"]:
+        st.error("Ollama is not running. Start it (`ollama serve`) and reload.")
+        st.stop()
+    missing = [m for m, ok in [(config.LLM_MODEL, health["llm"]), (config.EMBED_MODEL, health["embed"])] if not ok]
+    if missing:
+        st.error("Missing models: " + ", ".join(missing) + ". Run setup.bat (or `ollama pull <model>`).")
+        st.stop()
+    warm()
+    st.divider()
+    st.markdown("**Knowledge base**")
+    kb_info = tools.call("list_frameworks")["frameworks"]
+    for fw, info in kb_info.items():
+        st.caption(f"**{fw}** · {info.get('chunks', 0)} chunks · synced {info.get('indexed', 'never')}")
+    c1, c2 = st.columns(2)
+    if c1.button("Check updates", use_container_width=True):
+        with st.spinner("Asking live sources..."):
+            st.session_state["updates"] = tools.call("check_for_updates")
+    if c2.button("Sync laws", use_container_width=True):
+        with st.spinner("Downloading & re-indexing..."):
+            st.session_state["updates"] = tools.call("sync_regulations")
+    if "updates" in st.session_state:
+        with st.expander("Live source check", expanded=True):
+            st.json(st.session_state["updates"])
+
+st.markdown(f'<div class="hero"><h1>🛡️ {t("title", lang)}</h1><p>{t("tagline", lang)}</p></div>',
+            unsafe_allow_html=True)
+if is_rtl(lang):
+    st.markdown('<style>.hero{direction:rtl;text-align:right}</style>', unsafe_allow_html=True)
+
+tab_audit, tab_chat, tab_laws, tab_how = st.tabs([L("tab_audit"), L("tab_chat"), L("tab_laws"), L("tab_how")])
+
+AGENT_ORDER = ["Coordinator", "Document Analyst", "Regulatory Researcher", "Compliance Auditor", "Critic",
+               "Risk Analyst", "Report Writer"]
+
+
+def agent_bar(active: str | None, done: set[str]) -> str:
+    return "".join(f'<span class="agent {"on" if a == active else "done" if a in done else ""}">{a}</span>'
+                   for a in AGENT_ORDER)
+
+
+# ============================================================================ AUDIT TAB
+with tab_audit:
+    c1, c2 = st.columns([3, 2])
+    with c1:
+        up = st.file_uploader(L("upload"), type=["pdf", "docx", "txt", "md", "html", "htm"])
+    with c2:
+        samples = sorted(p.name for p in config.SAMPLES.glob("*.*"))
+        sample = st.selectbox(L("or_sample"), ["-"] + samples)
+    c3, c4 = st.columns(2)
+    fw_choice = c3.multiselect(t("frameworks", lang), ["GDPR", "HIPAA", "PDPB"], placeholder=L("auto"))
+    dt_choice = c4.selectbox(t("doc_type", lang), ["auto"] + list(DOC_TYPES),
+                             format_func=lambda k: L("auto") if k == "auto" else DOC_TYPES[k][lang])
+    run = st.button(L("run"), type="primary", use_container_width=True)
+
+    if run:
+        from nigran.documents import load_document
+        from nigran.graph import stream_audit
+        try:
+            if up is not None:
+                data, name = up.getvalue(), up.name
+            elif sample != "-":
+                data, name = (config.SAMPLES / sample).read_bytes(), sample
+            else:
+                st.warning("Upload a file or choose a sample first.")
+                st.stop()
+            text = load_document(data, name)
+        except ValueError as e:
+            st.error(str(e))
+            st.stop()
+        bar = st.empty()
+        done: set[str] = set()
+        bar.markdown(agent_bar("Coordinator", done), unsafe_allow_html=True)
+        final = None
+        with st.status(L("agents_working"), expanded=True) as status:
+            current = None
+            for kind, payload in stream_audit(text, name, frameworks=fw_choice or None, language=lang,
+                                              doc_type=None if dt_choice == "auto" else dt_choice, tools=tools):
+                if kind == "event":
+                    agent, msg = payload
+                    if agent != current:
+                        if current and not (current == "Compliance Auditor" and agent == "Critic"):
+                            done.add(current)
+                        if current == "Critic" and agent == "Compliance Auditor":
+                            done.discard("Compliance Auditor")
+                        if agent == "Critic":
+                            done.add("Compliance Auditor")
+                        current = agent
+                        bar.markdown(agent_bar(agent, done), unsafe_allow_html=True)
+                    st.markdown(f"**{agent}** · {msg}")
+                else:
+                    final = payload
+            done.update(AGENT_ORDER)
+            bar.markdown(agent_bar(None, done), unsafe_allow_html=True)
+            status.update(label=f"{L('done')} · {final['elapsed']} s", state="complete", expanded=False)
+        st.session_state["audit"] = final
+        st.session_state["chat"] = []
+
+    audit = st.session_state.get("audit")
+    if audit:
+        from nigran.report import findings_rows, to_html, to_json, to_markdown
+        rl = audit["language"]
+        s = audit["scores"]
+        st.divider()
+        st.subheader(f"{t('report', lang)} · {audit['filename']}")
+        k1, k2, k3, k4, k5 = st.columns(5)
+        k1.metric(t("score", lang), f"{s['overall']}/100")
+        k2.metric("Risk", label(RISK, s["risk"], lang))
+        k3.metric(label(STATUS, "met", lang), s["counts"]["met"])
+        k4.metric(label(STATUS, "partial", lang), s["counts"]["partial"])
+        k5.metric(label(STATUS, "missing", lang), s["counts"]["missing"])
+        st.caption(f"{t('doc_type', lang)}: **{DOC_TYPES[audit['doc_type']][lang]}** · "
+                   f"{t('frameworks', lang)}: **{', '.join(audit['frameworks'])}** · ⏱ {audit['elapsed']} s · "
+                   f"{audit['llm_stats']['llm_calls']} LLM calls · {len(audit['mcp_calls'])} MCP calls")
+        fcols = st.columns(len(s["frameworks"]))
+        for col, (fw, v) in zip(fcols, s["frameworks"].items()):
+            with col:
+                st.markdown(f"**{fw}** · {label(RISK, v['risk'], lang)}")
+                st.progress(v["score"] / 100, text=f"{v['score']}/100 · ✅{v['met']} ⚠️{v['partial']} ❌{v['missing']}")
+
+        st.markdown(f"#### {t('summary', lang)}")
+        st.markdown(wrap(audit["summary"], rl), unsafe_allow_html=True)
+
+        if audit["priorities"]:
+            st.markdown(f"#### {t('priority', lang)}")
+            items = []
+            for i, rid in enumerate(audit["priorities"][:5], 1):
+                r = BY_ID[rid]
+                items.append(f"{i}. [{r['severity'].upper()}] {r['title'][rl]} ({r['framework']} {r['detail']}) - {r['fix'][rl]}")
+            st.markdown(wrap("\n".join(items), rl), unsafe_allow_html=True)
+
+        st.markdown(f"#### {t('findings', lang)}")
+        flt = st.radio(L("filter"), ["gaps", "all"], horizontal=True,
+                       format_func=lambda k: L("gaps_only") if k == "gaps" else L("all"))
+        for row in findings_rows(audit):
+            if flt == "gaps" and row["status"] == "met":
+                continue
+            icon = {"met": "✅", "partial": "⚠️", "missing": "❌"}[row["status"]]
+            with st.expander(f"{icon} {row['framework']} · {row['title']} — {row['status_label']}"):
+                st.markdown(f'<span class="pill {row["status"]}">{row["status_label"]}</span>'
+                            f'<span class="pill sev-{row["severity"]}">{row["severity_label"]}</span>'
+                            f'<code>{row["framework"]} {row["ref"]}</code>'
+                            + (" · 🔁 re-checked by Critic" if row["rounds"] > 1 else ""), unsafe_allow_html=True)
+                st.markdown(f"**{t('evidence', lang)}**")
+                if row["quote"]:
+                    st.markdown(f'<div class="quote">“{row["quote"]}” <small>({row["clause"]} {row["clause_heading"]})</small></div>',
+                                unsafe_allow_html=True)
+                else:
+                    st.caption(t("no_evidence", lang))
+                st.markdown(f"**{t('reason', lang)}:** {row['reason']}")
+                if row["status"] != "met":
+                    st.markdown(f"**{t('fix', lang)}**")
+                    st.markdown(wrap(row["fix"], rl), unsafe_allow_html=True)
+                st.markdown(f"**{t('law', lang)}** ([source]({row['law_url']}))" if row["law_url"].startswith("http")
+                            else f"**{t('law', lang)}**")
+                st.markdown(f'<div class="law">{row["law_text"][:1200]}</div>', unsafe_allow_html=True)
+
+        st.markdown(f"#### {L('download')}")
+        d1, d2, d3 = st.columns(3)
+        stem = Path(audit["filename"]).stem
+        d1.download_button("Markdown", to_markdown(audit), f"{stem}_compliance_report.md", use_container_width=True)
+        d2.download_button("HTML (print to PDF)", to_html(audit), f"{stem}_compliance_report.html",
+                           mime="text/html", use_container_width=True)
+        d3.download_button("JSON", to_json(audit), f"{stem}_compliance_report.json", mime="application/json",
+                           use_container_width=True)
+
+        with st.expander(L("trace")):
+            st.markdown("**Coordinator reasoning:** " + (audit.get("plan_reasoning") or "-"))
+            st.markdown("**Seconds per agent**")
+            st.bar_chart(audit["timings"], horizontal=True)
+            st.markdown("**Agent trace**")
+            for ev in audit["trace"]:
+                st.markdown(f"`{ev['t']}` **{ev['agent']}** - {ev['message']}")
+            st.markdown(f"**MCP tool calls** ({audit['mcp_transport']})")
+            st.dataframe([{"tool": c["tool"], "args": json.dumps(c["args"], ensure_ascii=False)[:120], "ms": c["ms"]}
+                          for c in audit["mcp_calls"]], use_container_width=True, hide_index=True)
+            st.markdown("**LLM usage**")
+            st.json(audit["llm_stats"])
+
+# ============================================================================ CHAT TAB
+with tab_chat:
+    from nigran.agents.qa import answer as qa_answer
+    audit = st.session_state.get("audit")
+    if audit:
+        st.caption(f"📎 Context: audit of **{audit['filename']}** ({', '.join(audit['frameworks'])})")
+    chat = st.session_state.setdefault("chat", [])
+    st.caption(L("examples") + "  " + "  ·  ".join(f"“{e}”" for e in EXAMPLES[lang]))
+    ex_cols = st.columns(len(EXAMPLES[lang]))
+    clicked = None
+    for c, e in zip(ex_cols, EXAMPLES[lang]):
+        if c.button(e[:48] + ("..." if len(e) > 48 else ""), key=f"ex_{e}", use_container_width=True):
+            clicked = e
+    for m in chat:
+        with st.chat_message(m["role"]):
+            st.markdown(wrap(m["content"], m.get("lang", "en")), unsafe_allow_html=True)
+            if m.get("sources"):
+                with st.expander(L("sources")):
+                    for i, s_ in enumerate(m["sources"], 1):
+                        st.markdown(f"**[{i}] {s_['label']}**")
+                        st.caption(s_["text"][:500])
+    q = st.chat_input(L("ask_ph")) or clicked
+    if q:
+        chat.append({"role": "user", "content": q, "lang": "ur" if is_rtl(lang) and any("؀" <= c <= "ۿ" for c in q) else "en"})
+        with st.chat_message("user"):
+            st.markdown(wrap(q, chat[-1]["lang"]), unsafe_allow_html=True)
+        with st.chat_message("assistant"):
+            with st.spinner("Language → Router → Retrievers (MCP + document) → Answer..."):
+                res = qa_answer(q, tools=tools, doc_index=(audit or {}).get("_doc_index"), audit=audit,
+                                history=[{"role": m["role"], "content": m["content"]} for m in chat[:-1]])
+            st.caption(f"🌐 {LANGS[res.language]} · route: law({', '.join(res.route['frameworks'])})"
+                       + (" + document" if res.route["document"] else "") + (" + audit findings" if res.route["findings"] else "")
+                       + (f" · English query: “{res.english_query}”" if res.language != "en" else ""))
+            if res.language == "ur":
+                st.markdown('<style>[data-testid="stChatMessage"]:last-of-type [data-testid="stMarkdownContainer"]{direction:rtl;text-align:right}</style>',
+                            unsafe_allow_html=True)
+            text = st.write_stream(res.stream)
+            with st.expander(L("sources")):
+                for i, s_ in enumerate(res.sources, 1):
+                    st.markdown(f"**[{i}] {s_['label']}**")
+                    st.caption(s_["text"][:500])
+        chat.append({"role": "assistant", "content": text, "lang": res.language, "sources": res.sources})
+
+# ============================================================================ REGULATIONS TAB
+with tab_laws:
+    c1, c2 = st.columns([1, 3])
+    fw = c1.selectbox("Framework", ["GDPR", "HIPAA", "PDPB"])
+    info = kb_info.get(fw, {})
+    c2.markdown(f"**{info.get('name', fw)}**  \n{info.get('jurisdiction', '')} · {info.get('provisions', '?')} provisions · "
+                f"{info.get('chunks', '?')} chunks · source: {info.get('source', '')}")
+    qs = st.text_input("🔎 Semantic + keyword search (English or Urdu)", placeholder="e.g. right to erasure / حذف کا حق")
+    if qs:
+        res = tools.call("search_regulations", query=qs, framework=fw, top_k=5)
+        for r in res["results"]:
+            with st.expander(f"{r['ref']} - {r['title']}  (similarity {r['similarity']})"):
+                st.markdown(f'<div class="law">{r["text"]}</div>', unsafe_allow_html=True)
+                if r.get("url", "").startswith("http"):
+                    st.markdown(f"[Official source]({r['url']})")
+    st.markdown("**Audit checklist**")
+    cl = tools.call("get_checklist", framework=fw)["requirements"]
+    st.dataframe([{"ID": r["id"], "Provision": r["detail"], "Severity": r["severity"],
+                   "Requirement": r["title"][lang], "Applies to": ", ".join(r["doc_types"])} for r in cl],
+                 use_container_width=True, hide_index=True)
+
+# ============================================================================ HOW IT WORKS TAB
+with tab_how:
+    st.markdown("### Multi-agent workflow (LangGraph)")
+    st.graphviz_chart("""
+digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#e6f2f1", color="#14625f", fontname="Segoe UI"];
+ doc [label="Uploaded document\\n(EN / Urdu)", shape=note, fillcolor="#fff7e6"];
+ C [label="1. Coordinator\\nlanguage, doc type,\\nwhich laws apply"];
+ A [label="2. Document Analyst\\nclauses + multilingual\\nhybrid index"];
+ R [label="3. Regulatory Researcher\\nRAG: law via MCP +\\ndocument evidence"];
+ U [label="4. Compliance Auditor\\nLLM verdict per\\nrequirement (parallel)"];
+ K [label="5. Critic\\nverify quotes,\\nchallenge verdicts"];
+ S [label="6. Risk Analyst\\nweighted score"];
+ W [label="7. Report Writer\\nsummary in EN/UR/Roman"];
+ M [label="MCP server\\nnigran-regulatory", shape=component, fillcolor="#eef2ff", color="#4338ca"];
+ KB [label="ChromaDB + BM25\\nGDPR · HIPAA · PDPB", shape=cylinder, fillcolor="#eef2ff", color="#4338ca"];
+ live [label="Live sources\\neCFR API · gdpr-info.eu · MoITT", shape=folder, fillcolor="#f1f5f9"];
+ doc -> C -> A -> R -> U -> K; K -> U [label="re-check\\n(max 1 round)", style=dashed, color="#b45309"];
+ K -> S -> W; R -> M [dir=both, color="#4338ca"]; M -> KB; live -> KB [label="sync", style=dashed]; }
+""")
+    st.markdown("""
+| Layer | Choice | Why |
+|---|---|---|
+| Agents LLM | `qwen3:1.7b` (thinking off, JSON-schema output) | fast on CPU, reliable structured output |
+| Urdu / Roman Urdu writer | `gemma3:4b` | best Urdu script quality among small models (see benchmark) |
+| Embeddings | `embeddinggemma` (300M, multilingual) | Urdu queries retrieve English law (6/6 vs 0/6 for nomic-embed-text) |
+| Retrieval | ChromaDB dense + BM25, Reciprocal Rank Fusion, keyword rerank | exact legal terms + cross-lingual meaning |
+| Tools | MCP server (`nigran-regulatory`, stdio) | standard tool protocol; also usable from Claude Desktop |
+| Orchestration | LangGraph state machine with a reflection loop | explicit, traceable hand-offs |
+| Guardrails | evidence-quote verification, absence detector, bounded reflection, severity-weighted deterministic scoring | no compliance claim without evidence |
+""")
+    res_dir = config.ROOT / "eval" / "results"
+    results = sorted(res_dir.glob("*.json")) if res_dir.exists() else []
+    if results:
+        st.markdown("### Evaluation results (hand-labelled gold set)")
+        rows = []
+        for p in results:
+            d = json.loads(p.read_text(encoding="utf-8"))["summary"]
+            rows.append({"run": p.stem, **{k: d[k] for k in ("model", "accuracy", "strict_accuracy", "false_compliance",
+                                                            "false_alarm", "grounded", "seconds_per_requirement")}})
+        st.dataframe(rows, use_container_width=True, hide_index=True)
