@@ -51,3 +51,36 @@ Findings
 
 Batched decoding almost doubles throughput on this CPU, so `run.py` starts a dedicated Ollama instance on
 port 11435 with `OLLAMA_NUM_PARALLEL=4` and the auditor runs 4 requirements at a time.
+
+## 4. QA candidate shortlist
+
+The newest-sort [Ollama catalogue](https://ollama.com/search?o=newest) surfaced
+LFM3 as a recent CPU-sized agent candidate. The following model metadata is
+published by the model providers. Disk size is distinct from peak working
+memory, and published language coverage does not establish Urdu quality.
+
+| Model and role | Download and context | Published language coverage and licence | Nigran accuracy, speed and Urdu quality |
+|---|---|---|---|
+| `qwen3:1.7b` current agents | 1.4 GB; local context is set to 4,096 | Current multilingual baseline | Published project run 78.8%, 4.28 s/requirement. The project's Urdu writing probe reported garbled meaning. |
+| `gemma3:4b` current Urdu and Roman Urdu writer | 3.4 GB | Current multilingual baseline | Project probe reported fluent Urdu, 11.4 s for the Urdu probe. Dedicated Roman Urdu output quality was not scored separately. |
+| `embeddinggemma` current retriever | 2K context | Current multilingual baseline | Project top-1 English 2/2, Urdu 6/6, Roman Urdu 2/4, 70 ms/query. |
+| [`lfm3:1.7b`](https://ollama.com/library/lfm3:1.7b) agent | 1.1 GB Q4, 256K | English and 15 other listed languages. Urdu is absent from the list. LFM Open License v1.0. | Pending |
+| [`qwen3.5:2b`](https://ollama.com/library/qwen3.5/tags) agent and multilingual | 1.9 GB Q4, 256K | Family lists 201 languages and dialects. Apache 2.0. | Pending |
+| [`qwen3.5:4b`](https://ollama.com/library/qwen3.5:4b) multilingual writer | 3.3 GB Q4, 256K | Same Qwen3.5 family. Apache 2.0. | Pending |
+| [`qwen3-embedding:0.6b`](https://ollama.com/library/qwen3-embedding/tags) retriever | 639 MB, 32K | Family lists more than 100 languages. Urdu retrieval needs a direct test. See [upstream model card](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) for Apache 2.0 licence. | Pending |
+
+The baseline model choices remain in the local `.env`. The benchmark stopped
+at the Ollama warmup, so no candidate was promoted. Benchmark both current
+models and shortlist candidates on the same CPU. Change one role at a
+time, rebuild the knowledge base for a changed embedding model, and
+compare the full gold set using incorrect `met` verdicts, accuracy, and
+runtime in that order. For Urdu and Roman Urdu, score factual accuracy,
+readability, script and retained citations independently. The benchmark now
+captures both an English translation of a Roman Urdu question and a Roman Urdu
+writing sample. It records writing speed and whether the sample retained its
+citation. A fluent speaker should review the sample for meaning and readability.
+
+When comparing embeddings, run `python scripts/build_kb.py` with each
+embedding configuration. A normal rebuild reuses the bundled processed
+regulatory snapshots, so every candidate sees the same law text. Use
+`--refresh` only when intentionally updating that corpus.
