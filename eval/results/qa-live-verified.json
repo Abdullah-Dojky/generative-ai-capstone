@@ -1,0 +1,1156 @@
+{
+ "summary": {
+  "model": "qwen3:1.7b",
+  "embed": "embeddinggemma",
+  "requirements": 66,
+  "coordinator_mode": "gold_overrides",
+  "accuracy": 0.803,
+  "strict_accuracy": 0.697,
+  "false_compliance": 5,
+  "false_compliance_missing_primary": 1,
+  "not_evaluated": 0,
+  "false_alarm": 0,
+  "grounded": 0.868,
+  "rechecked": 14,
+  "seconds_total": 996.0,
+  "seconds_per_requirement": 15.09,
+  "doc_type_accuracy": null,
+  "framework_recall": null
+ },
+ "documents": [
+  {
+   "doc": "fintech_privacy_policy.md",
+   "seconds": 292.0,
+   "n": 26,
+   "accuracy": 0.808,
+   "doc_type_ok": true,
+   "framework_recall": 1.0,
+   "frameworks": [
+    "GDPR",
+    "PDPB"
+   ],
+   "doc_type": "privacy_notice",
+   "score": 48.5,
+   "timings": {
+    "coordinator": 16.36,
+    "document_analyst": 3.82,
+    "regulatory_researcher": 19.76,
+    "compliance_auditor": 200.55,
+    "critic_round1": 0.02,
+    "compliance_auditor_round2": 40.27,
+    "critic_round2": 0.29,
+    "risk_analyst": 0.0,
+    "report_writer": 10.53
+   }
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "seconds": 124.0,
+   "n": 9,
+   "accuracy": 0.778,
+   "doc_type_ok": true,
+   "framework_recall": 1.0,
+   "frameworks": [
+    "HIPAA",
+    "PDPB"
+   ],
+   "doc_type": "consent_form",
+   "score": 45.3,
+   "timings": {
+    "coordinator": 19.7,
+    "document_analyst": 6.78,
+    "regulatory_researcher": 13.26,
+    "compliance_auditor": 62.64,
+    "critic_round1": 0.21,
+    "compliance_auditor_round2": 10.94,
+    "critic_round2": 0.0,
+    "risk_analyst": 0.08,
+    "report_writer": 9.71
+   }
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "seconds": 209.6,
+   "n": 12,
+   "accuracy": 0.833,
+   "doc_type_ok": true,
+   "framework_recall": 1.0,
+   "frameworks": [
+    "GDPR",
+    "PDPB"
+   ],
+   "doc_type": "contract",
+   "score": 81.2,
+   "timings": {
+    "coordinator": 15.84,
+    "document_analyst": 3.3,
+    "regulatory_researcher": 4.33,
+    "compliance_auditor": 143.42,
+    "critic_round1": 0.02,
+    "compliance_auditor_round2": 33.52,
+    "critic_round2": 0.05,
+    "risk_analyst": 0.0,
+    "report_writer": 9.09
+   }
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "seconds": 127.3,
+   "n": 8,
+   "accuracy": 0.875,
+   "doc_type_ok": true,
+   "framework_recall": 1.0,
+   "frameworks": [
+    "HIPAA"
+   ],
+   "doc_type": "privacy_notice",
+   "score": 90.7,
+   "timings": {
+    "coordinator": 16.62,
+    "document_analyst": 3.07,
+    "regulatory_researcher": 6.63,
+    "compliance_auditor": 75.33,
+    "critic_round1": 0.02,
+    "compliance_auditor_round2": 16.55,
+    "critic_round2": 0.0,
+    "risk_analyst": 0.0,
+    "report_writer": 8.97
+   }
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "seconds": 243.1,
+   "n": 11,
+   "accuracy": 0.727,
+   "doc_type_ok": true,
+   "framework_recall": 1.0,
+   "frameworks": [
+    "PDPB"
+   ],
+   "doc_type": "privacy_notice",
+   "score": 42.7,
+   "timings": {
+    "coordinator": 17.19,
+    "document_analyst": 1.79,
+    "regulatory_researcher": 0.27,
+    "compliance_auditor": 113.37,
+    "critic_round1": 0.0,
+    "compliance_auditor_round2": 95.01,
+    "critic_round2": 0.0,
+    "risk_analyst": 0.0,
+    "report_writer": 15.42
+   }
+  }
+ ],
+ "rows": [
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 2,
+   "kw": 4,
+   "sim": 0.407
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N02",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.25
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N03",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.434
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N04",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.238
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.535
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N06",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.395
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N07",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.506
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N08",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.283
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N09",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.385
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N10",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.224
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N11",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.236
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N12",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.491
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N13",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.398
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N14",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "verified": true,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.41
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-C02",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.293
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.519
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.466
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-03",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.265
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.393
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-05",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.658
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-06",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.424
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-07",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.484
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-08",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.284
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-09",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.455
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-10",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.339
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-11",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "verified": true,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.203
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A01",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.389
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A02",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.465
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A03",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.272
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A04",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.335
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": false,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.305
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-03",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.35
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-07",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.271
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-09",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.407
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-10",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.352
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-N13",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.616
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 2,
+   "kw": 4,
+   "sim": 0.597
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.768
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P03",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.649
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 2,
+   "kw": 2,
+   "sim": 0.502
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 5,
+   "sim": 0.738
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.734
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P07",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 2,
+   "kw": 0,
+   "sim": 0.457
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-05",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.588
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.489
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-07",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.536
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-08",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.579
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.591
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.623
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N03",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 4,
+   "sim": 0.689
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N04",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 2,
+   "kw": 4,
+   "sim": 0.591
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 4,
+   "sim": 0.558
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 4,
+   "sim": 0.576
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 4,
+   "sim": 0.445
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N08",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.587
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.343
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 2,
+   "kw": 2,
+   "sim": 0.435
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-03",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.236
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.322
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-05",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.363
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 2,
+   "kw": 3,
+   "sim": 0.467
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-07",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.345
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-08",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.252
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-09",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "verified": false,
+   "rounds": 2,
+   "kw": 2,
+   "sim": 0.32
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-10",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.248
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-11",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.424
+  }
+ ]
+}
