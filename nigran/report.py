@@ -85,4 +85,6 @@ def to_json(state: dict) -> str:
             "scores", "priorities", "summary", "timings", "elapsed", "llm_stats", "mcp_transport"]
     data = {k: state.get(k) for k in keep}
     data["findings"] = findings_rows(state)
+    if state.get("rewrite_drafts"):
+        data["rewrite_drafts"] = state["rewrite_drafts"]
     return json.dumps(data, ensure_ascii=False, indent=1)
