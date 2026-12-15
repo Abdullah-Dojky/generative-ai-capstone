@@ -4,12 +4,14 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 import streamlit as st
 
 from nigran import config, llm
+from nigran.evaluation import dashboard_row
 from nigran.language import LANGS, RISK, STATUS, is_rtl, label, t
 from nigran.regulations.checklists import BY_ID, DOC_TYPES
 
@@ -155,9 +157,53 @@ with tab_audit:
     with c2:
         samples = sorted(p.name for p in config.SAMPLES.glob("*.*"))
         sample = st.selectbox(L("or_sample"), ["-"] + samples)
+
+    preview = st.button("Review suggested scope", disabled=up is None and sample == "-")
+    saved_scope = st.session_state.get("audit_scope_preview")
+    if preview or saved_scope:
+        if up is not None:
+            scope_data, scope_name = up.getvalue(), up.name
+        elif sample != "-":
+            scope_data, scope_name = (config.SAMPLES / sample).read_bytes(), sample
+        else:
+            scope_data, scope_name = b"", ""
+        scope_key = (scope_name, hashlib.sha256(scope_data).hexdigest())
+        applied_scope = st.session_state.get("applied_scope_key")
+        if applied_scope and applied_scope != scope_key:
+            st.session_state.pop("audit_frameworks", None)
+            st.session_state.pop("audit_doc_type", None)
+            st.session_state.pop("applied_scope_key", None)
+        if preview:
+            from nigran.agents.scope import preview_scope
+            from nigran.documents import load_document
+
+            st.session_state.pop("audit_scope_preview", None)
+            saved_scope = None
+            try:
+                with st.spinner("Reviewing document type and framework signals..."):
+                    suggestion = preview_scope(load_document(scope_data, scope_name), scope_name)
+                saved_scope = (scope_key, suggestion)
+                st.session_state["audit_scope_preview"] = saved_scope
+            except (llm.OllamaError, ValueError) as exc:
+                st.error(str(exc))
+        if saved_scope and saved_scope[0] == scope_key:
+            suggestion = saved_scope[1]
+            with st.expander("Suggested audit scope", expanded=True):
+                st.write(DOC_TYPES[suggestion["doc_type"]][lang])
+                st.caption("Review the wording and confirm the organization's jurisdiction and role before applying the scope.")
+                for row in suggestion["signals"]:
+                    st.text(f"{row['framework']} · {row['keyword_hits']} keyword hits")
+                    for excerpt in row["excerpts"]:
+                        st.text(excerpt)
+                if st.button("Use suggested scope"):
+                    st.session_state["audit_frameworks"] = suggestion["frameworks"]
+                    st.session_state["audit_doc_type"] = suggestion["doc_type"]
+                    st.session_state["applied_scope_key"] = scope_key
+
     c3, c4 = st.columns(2)
-    fw_choice = c3.multiselect(t("frameworks", lang), ["GDPR", "HIPAA", "PDPB"], placeholder=L("auto"))
-    dt_choice = c4.selectbox(t("doc_type", lang), ["auto"] + list(DOC_TYPES),
+    fw_choice = c3.multiselect(t("frameworks", lang), ["GDPR", "HIPAA", "PDPB"],
+                              placeholder=L("auto"), key="audit_frameworks")
+    dt_choice = c4.selectbox(t("doc_type", lang), ["auto"] + list(DOC_TYPES), key="audit_doc_type",
                              format_func=lambda k: L("auto") if k == "auto" else DOC_TYPES[k][lang])
     run = st.button(L("run"), type="primary", use_container_width=True)
 
@@ -259,6 +305,23 @@ with tab_audit:
                 if row["status"] != "met":
                     st.markdown(f"**{t('fix', lang)}**")
                     st.markdown(wrap(row["fix"], rl), unsafe_allow_html=True)
+                    if row["law_text"].strip():
+                        if st.button("Draft a revised clause", key=f"rewrite_{row['id']}"):
+                            from nigran.agents.rewriter import rewrite_gap
+
+                            try:
+                                with st.spinner("Drafting and checking the clause on this device..."):
+                                    draft = rewrite_gap(audit, row["id"])
+                                audit.setdefault("rewrite_drafts", {})[row["id"]] = draft
+                            except (llm.OllamaError, ValueError) as exc:
+                                st.error(str(exc))
+                        draft = audit.get("rewrite_drafts", {}).get(row["id"])
+                        if draft:
+                            st.caption("Draft for document-owner review")
+                            st.code(draft["draft"], language=None)
+                            status = "Follow-up required" if draft["needs_review"] else "Rubric addressed in draft"
+                            st.text(f"Critic · {status} · {draft['seconds']:.2f} s")
+                            st.text(draft["review_note"])
                 st.markdown(f"**{t('law', lang)}** ([source]({row['law_url']}))" if row["law_url"].startswith("http")
                             else f"**{t('law', lang)}**")
                 st.markdown(f'<div class="law">{row["law_text"][:1200]}</div>', unsafe_allow_html=True)
@@ -271,6 +334,20 @@ with tab_audit:
                            mime="text/html", use_container_width=True)
         d3.download_button("JSON", to_json(audit), f"{stem}_compliance_report.json", mime="application/json",
                            use_container_width=True)
+
+        with st.expander("Compare with a previous audit"):
+            previous = st.file_uploader("Previous Nigran JSON report", type=["json"], key="comparison_report")
+            if previous is not None:
+                from nigran.comparison import compare_reports
+
+                try:
+                    previous_report = json.loads(previous.getvalue())
+                    comparison = compare_reports(previous_report, json.loads(to_json(audit)))
+                except (UnicodeError, ValueError) as exc:
+                    st.error(f"Could not compare reports. {exc}")
+                else:
+                    st.caption("Verdict changes are shown for requirements with matching regulatory evidence.")
+                    st.dataframe(comparison, hide_index=True, use_container_width=True)
 
         with st.expander(L("trace")):
             st.markdown("**Coordinator reasoning:** " + (audit.get("plan_reasoning") or "-"))
@@ -383,9 +460,29 @@ digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#e6f
     results = sorted(res_dir.glob("*.json")) if res_dir.exists() else []
     if results:
         st.markdown("### Evaluation results (hand-labelled gold set)")
-        rows = []
+        runs = {}
         for p in results:
-            d = json.loads(p.read_text(encoding="utf-8"))["summary"]
-            rows.append({"run": p.stem, **{k: d[k] for k in ("model", "accuracy", "strict_accuracy", "false_compliance",
-                                                            "false_alarm", "grounded", "seconds_per_requirement")}})
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+            try:
+                saved = json.loads(p.read_text(encoding="utf-8"))
+                runs[p.stem] = (dashboard_row(p.stem, saved), saved)
+            except (OSError, ValueError, KeyError, TypeError):
+                st.warning(f"Could not read saved evaluation {p.stem}.")
+        if runs:
+            st.caption("False compliance counts every met verdict outside the acceptable labels. "
+                       "Blank coverage values indicate older runs that could omit unevaluated requirements. "
+                       "Compare timings only for runs with comparable hardware and workload.")
+            st.dataframe([row for row, _ in runs.values()], use_container_width=True, hide_index=True)
+            selected = st.selectbox("Inspect a saved evaluation", list(runs), key="saved_eval_run")
+            _, run = runs[selected]
+            misses = [row for row in run["rows"] if not row["correct"]]
+            if misses:
+                st.dataframe(misses, use_container_width=True, hide_index=True)
+            else:
+                st.info("All recorded verdicts match an acceptable label.")
+            timings = [
+                {"document": doc["doc"], "stage": stage, "seconds": seconds}
+                for doc in run.get("documents", [])
+                for stage, seconds in sorted(doc.get("timings", {}).items(), key=lambda item: -item[1])
+            ]
+            if timings:
+                st.dataframe(timings, use_container_width=True, hide_index=True)

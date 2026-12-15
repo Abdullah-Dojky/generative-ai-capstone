@@ -33,7 +33,7 @@ API key, and no data leaves the machine.
 Requirements: Python 3.11+ and [Ollama](https://ollama.com/download).
 
 ```powershell
-setup.bat      # one time: venv, packages, models (~4.5 GB), knowledge base from the live sources
+setup.bat      # one time: venv, packages, models (~4.5 GB), local knowledge base
 run.bat        # starts the fast Ollama server + the web app at http://localhost:8501
 ```
 
@@ -43,7 +43,7 @@ Manual / other OS:
 python -m venv .venv && .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ollama pull qwen3:1.7b && ollama pull gemma3:4b && ollama pull embeddinggemma
-python scripts/build_kb.py       # download GDPR / HIPAA / PDPB and build ChromaDB
+python scripts/build_kb.py       # build ChromaDB from the bundled law snapshots
 python run.py                    # or: streamlit run app.py
 ```
 
@@ -106,7 +106,7 @@ python -m nigran.mcp_server      # the regulatory MCP server on its own (see doc
 ### Guardrails against hallucination
 
 * The auditor sees only retrieved passages and must quote one; the Critic verifies the quote against the
-  document text (exact or ≥ 80 % token overlap).
+  document text as a contiguous sequence after case and punctuation normalization.
 * A "met" verdict that cannot be verified is downgraded to "partial", so the report never claims
   compliance on invented evidence.
 * Bounded reflection (`NIGRAN_MAX_REFLECTION=1`), LangGraph recursion limit, JSON-schema constrained
@@ -124,7 +124,8 @@ verdicts in `eval/gold.json`; acceptable labels are listed where a reasonable au
 |---|---|
 | Verdict accuracy (66 requirements, 5 documents) | **0.788** |
 | Strict accuracy (first gold label only) | 0.727 |
-| False "compliant" verdicts | **1 of 66** |
+| False "compliant" verdicts outside acceptable labels (saved verdicts recounted) | **7 of 66** |
+| Historical count restricted to primary "missing" labels | **1 of 66** |
 | False alarms ("missing" when present) | 0 |
 | Verdicts with a verified quote (grounded) | 1.0 |
 | Document type / law detection | 5/5, recall 1.0 |
@@ -145,6 +146,26 @@ The pipeline mattered more than model size: the 4B auditor was worse and twice a
 
 Unit and integration tests: `pytest -q` (language detection, parsing, retrieval fusion, quote
 verification, risk levels, checklist integrity, MCP tools).
+
+The **How it works** tab compares saved evaluation runs and shows incorrect verdicts. New
+runs include per-stage timings, coordinator mode, and labelled requirements the pipeline did
+not evaluate. The [technical report](docs/report.md#qa-review-and-module-priorities) records the
+local verification scope and the remaining end-to-end checks.
+
+For a partial or missing finding with retrieved law text, open the finding and select
+**Draft a revised clause**. The local Clause Rewriter uses the audit evidence and rubric,
+then the Critic reviews the proposal. Confirm any bracketed facts before using the wording.
+The audit score remains based on the original document. Generated drafts are included in
+the JSON download for review.
+
+Use **Review suggested scope** before running an audit to see the Coordinator's suggested
+type and frameworks alongside excerpts that triggered its keyword rules. **Use suggested
+scope** fills the existing controls, which you can edit before running the audit.
+
+After auditing a revised document, open **Compare with a previous audit** and
+upload the earlier Nigran JSON report. It shows requirement-level verdict and
+evidence changes. Rows with changed or unavailable regulatory evidence are
+flagged separately.
 
 ## Project structure
 

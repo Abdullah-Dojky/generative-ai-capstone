@@ -105,7 +105,8 @@ Full numbers are in `docs/model_selection.md`. Short version:
 ## 5. Guardrails
 
 * The Auditor sees only retrieved passages and has to quote one. The Critic checks the quote against
-  the document (exact match or at least 80% token overlap). An unverified "met" becomes "partial".
+  the document. The QA revision uses contiguous normalized wording for verification. An unverified
+  "met" becomes "partial".
 * Vague promises ("as long as necessary", "industry-standard security", "we take privacy seriously") are
   detected by pattern and cannot count as fully met.
 * An absence detector marks a requirement "missing" without an LLM call when no clause has any of its
@@ -189,3 +190,92 @@ python scripts/audit_cli.py data/samples/clinic_intake_form.md --lang ur
 python scripts/ask.py "Kya customer apna data delete karwa sakta hai?"
 pytest -q
 ```
+
+## QA review and module priorities
+
+The local QA branch starts from upstream commit `c36917c`. The saved
+`qwen1.7b-v4` run covers 66 requirements across five documents. It records 52
+acceptable verdicts, 48 primary-label matches, and 282.7 seconds total (4.28
+seconds per requirement). Recounting the same rows found seven wrong `met`
+verdicts. The original metric counted one because it considered only primary
+`missing` labels. These historical numbers use the original Critic.
+
+| Saved run | Accuracy | Old false-compliance count | All incorrect met verdicts | Seconds per requirement |
+|---|---:|---:|---:|---:|
+| qwen1.7b-v1 | 59.1% | 5 | 13 | 5.03 |
+| qwen1.7b-v2 | 72.7% | 2 | 10 | 3.47 |
+| gemma4b-v2 | 68.2% | 3 | 17 | 7.77 |
+| qwen1.7b-v3 | 75.8% | 1 | 5 | 4.78 |
+| qwen1.7b-v4 | 78.8% | 1 | 7 | 4.28 |
+
+The v3 and v4 runs used the same agent model with different pipeline settings.
+V3 had two fewer incorrect met verdicts. V4 had better overall accuracy and
+speed on those saved runs. Include v3 as a comparator in a fresh safety-first
+evaluation before choosing between their settings.
+
+| Area | Example and observed cause | Fix or follow-up |
+|---|---|---|
+| Coordinator | A generic medical privacy notice containing “patient” and “medical” can trigger HIPAA through keyword counts. The older default evaluator passes the gold document type and framework into the workflow. | The evaluator now identifies its coordinator mode and reports classifier metrics only with `--coordinator`. Add fixtures for negated mentions, generic templates, and confirmed jurisdiction. Ask the user to confirm uncertain scopes. |
+| Document Analyst | DOCX paragraphs are flattened to text even when styled as headings. Table rows use pipes, and image-only PDFs have no supported extraction path. | Preserve heading styles, tables, and page coordinates in structured clauses. Add equivalent PDF/DOCX fixtures and opt-in OCR. |
+| Regulatory Researcher | Only three ranked clauses reach the auditor on the first pass. A relevant exception ranked fourth is omitted. A failed law lookup can produce blank citation text. | Label evidence spans, measure recall at each cutoff, try adjacent-clause expansion, and mark missing source text explicitly. The saved outcomes alone cannot attribute individual failures to retrieval. |
+| Compliance Auditor | Fintech GDPR-N09 returned `met` against gold `partial`. The Urdu notice had four incorrect `met` verdicts across 11 labels. | Require explicit evidence for each must-have element. The revised evaluator counts all incorrect `met` verdicts and keeps missing predictions in its denominator. |
+| Critic | The original code accepted “72 months” from a clause saying “24 months.” Unordered token overlap also accepted removal of “not.” | Applied contiguous normalized matching. Evidence still needs a separate test for whether an authentic quote proves the requirement. |
+| Risk Analyst | An empty checklist returns 100, and a critical `partial` gets half credit without contributing to the critical-missing escalation. | Show an unscored state for missing checklists. Calibrate critical partials on reviewer-ranked fixtures and show each score contribution. |
+| Report Writer and chat | Script checks can accept a fluent but factually wrong Urdu sentence. Chat requests citations through the prompt, so test citation numbers and translated facts independently. | Validate IDs, numbers, and named frameworks against structured input. Add native-reader evaluation for Urdu and Roman Urdu. |
+| Speed | The fintech sample took 79.5 seconds, the longest saved document run. The Urdu sample took 65.8 seconds for 11 labels. Saved results lack per-stage timings, so they cannot establish the slowest agent. | New runs persist and display per-stage timings. Compare auditor, retrieval, and reflection costs with repeated warm CPU runs. |
+| UI | The old saved-run table displayed the narrow false-compliance metric without a way to inspect errors. Interactive latency was not measured locally. | Applied a saved-run dashboard with metric definitions, error drill-down and stage timings when available. Verify in Streamlit with a live audit. |
+
+The module ranking weighs practical value and how clearly it demonstrates the
+agent, RAG and MCP design against the work required.
+
+| Rank | Module and status | Integration | Test | Work and value |
+|---|---|---|---|---|
+| 1 | Evaluation dashboard upgrade, implemented locally | Reads saved evaluation outcomes from the existing How it works view | Replay v4 and confirm all seven wrong met verdicts and case drill-down. Run paired baseline and ablation jobs on the same fixtures. | Low effort, high value for finding regressions. New baseline/ablation runs remain pending. |
+| 2 | Clause Rewriter, implemented locally | Auditor gaps, document RAG evidence and MCP law text feed a rewrite agent. The Critic reviews its proposed text against the same rubric. | Deterministic checks cover evidence handoff, placeholders, vague wording, missing law, malformed responses and audit immutability. Live quality and UI checks remain pending. | Medium effort, high value and clear agent handoff. |
+| 3 | Applicability evidence and confirmation, implemented locally | An optional Coordinator preview surfaces the document type and verbatim framework keyword excerpts. Accepting it fills the existing override controls before the Researcher requests checklists. | Controlled-model tests cover negation, duplicate evidence, a proposal with no keyword evidence, and late Urdu evidence. Live classification and Streamlit checks remain pending. | Medium effort, high value for reviewing uncertain scope. |
+| 4 | Document comparison, report-level version implemented locally | The audit view compares a previously exported report with the current one by requirement ID, including old and new document evidence. It separates scope and regulatory-evidence changes. Clause alignment and reuse of prior model calls remain future extensions. | Automated tests cover improvements, regressions, unchanged findings, changed source text, scope changes, and malformed reports. | Low effort for report-level comparison, high remediation value. |
+| 5 | Offline OCR | Analyst detects scans, obtains text and coordinates from an installed OCR engine, and marks low-confidence passages. | English and Urdu scans, rotated pages, tables, and low-confidence fallback. | Medium effort, high intake value where scans are common. |
+| 6 | Versioned regulatory updates | A scheduled acquisition step stages official source changes. MCP serves a pinned local corpus version during offline audits. | Changed provisions, interrupted sync, rollback, unchanged rerun, and exact snapshot replay. | High effort, high provenance value. Scheduled acquisition requires connectivity. |
+| 7 | Cross-law mapping | Researcher returns related provisions via MCP. The Critic checks shared fixes against each requirement independently. | Equivalent duties and superficially similar duties with different exceptions. | Medium to high effort, high value for multi-law remediation. |
+| 8 | Audit history | Persist opt-in report metadata and law/model versions locally and show progress over time. | Repeat runs, deleted history, version comparisons, and no source-text retention by default. | Medium effort, moderate value. |
+| 9 | Additional regulatory coverage | Add one versioned official corpus, checklist, and jurisdiction router at a time for SBP, UAE, or Saudi rules. | Source integrity, checklist coverage, reviewed gold fixtures, and routing. | High effort, high value once core accuracy improves. |
+| 10 | Offline Urdu voice input | Feed a local transcription into the existing chat router and show it for correction before answering. | Urdu, code-switching, background noise, script handling, and CPU latency. | Medium to high effort, lower impact on audit quality. |
+
+### Before and after checks
+
+| Change | Before | Local result | End-to-end result |
+|---|---|---|---|
+| Critic quote verification | A changed retention period was accepted. | Regression checks pass for changed numbers, reordered words, dropped negation, normalized English, and Urdu. | Accuracy and extra reflection cost require a fresh Ollama run. |
+| Evaluator and dashboard | The saved run displayed one false compliance and silently skipped absent predictions. | The saved-run test displays seven on the same 66 rows. New runs retain every labelled requirement. | Full baseline and post-change runs stopped at missing `rank_bm25`. Streamlit rendering is unverified. |
+| Clause Rewriter | Findings offered a checklist remediation tip. | A separate, on-demand draft receives the retrieved law and original passages and goes through a second Critic call. Five automated tests use controlled Ollama responses. | Draft latency and natural-language quality need a live Ollama run. Ordinary audits invoke zero rewrite calls. |
+| Model benchmark | Roman Urdu was tested only as a source for English translation. | The probe now also captures a Roman Urdu prose sample, citation retention, generation time, and incorrect met predictions. | Ollama warmup still blocks model measurements. |
+| Regulatory rebuild | A clean default rebuild called live fetchers despite 254 bundled provisions. This could block offline setup or change the text between embedding benchmarks. | The default path uses processed snapshots when present. Tests confirm all 46 checklist references resolve in the bundled corpus and explicit refresh still calls the fetcher. | Building the live Chroma index still requires the project's dependencies and local embeddings. |
+| Scope preview | Users could override the Coordinator but could not inspect its proposal before running an audit. | The optional preview exposes exact keyword excerpts and can populate the editable override controls. It uses the existing Coordinator decision rules and requires one separate local model call when requested. | Accuracy and latency of live scope previews require Ollama. |
+| Document comparison | Reviewing two document revisions required reading both audit exports manually. | The comparison identifies improved and regressed verdicts from paired audit results and separates changes in scope or regulatory evidence. It does not run inference. | Unit tests pass. Live Streamlit rendering remains unverified. |
+| Windows setup | A failed dependency install, model download, or index build could reach the success message. | Setup validates the Python version and stops with a failure exit code at the failing command. | The success path needs Python 3.11+, a package source, and Ollama. |
+
+The available Python 3.10 environment lacks the project dependencies and
+`pytest`. The Ollama benchmark stopped at its first model warmup because the
+local endpoint could not be reached. For a valid comparison, run the full
+suite and default/automatic evaluations on both revisions with the same
+CPU settings, then compare stage times and changed verdicts. Keep the
+original runtime behavior if the Critic change regresses pipeline accuracy
+or speed on that comparison.
+
+### Verified Windows offline run
+
+The full pytest run passed 43 tests and 9 subtests with no skips, including six MCP integration tests. The local index built all 960 chunks. The five-document evaluation used qwen3:1.7b and embeddinggemma, with gold document-type and framework overrides. All 66 labelled requirements received verdicts. This run does not measure automatic Coordinator performance.
+
+| Metric | Historical v4 | Verified QA branch |
+|---|---:|---:|
+| Urdu notice acceptable verdicts | 7/11 (63.6%) | 8/11 (72.7%) |
+| Overall acceptable verdicts | 52/66 (78.8%) | 53/66 (80.3%) |
+| Strict primary-label accuracy | 72.7% | 69.7% |
+| False compliance using all acceptable labels | 7 | 5 |
+| False compliance restricted to a primary missing label | 1 | 1 |
+| Total runtime | 282.7 s | 996.0 s |
+| Seconds per requirement | 4.28 s | 15.09 s |
+
+The five incorrect met verdicts were GDPR-N09, GDPR-N10, and PDPB-04 in the fintech notice, PDPB-10 in the clinic intake form, and PDPB-04 in the Urdu notice. The historical count of seven was recalculated from the saved verdict rows using the current definition. The historical runtime did not come from a paired run on this PC, so the table does not establish the performance impact of the revision. Live UI checks and candidate-model comparisons remain pending.
+
+Saved results are in [qa-live-verified.md](../eval/results/qa-live-verified.md).

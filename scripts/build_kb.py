@@ -1,6 +1,6 @@
 """Download the regulations (or reuse the cache) and build the ChromaDB knowledge base.
 
-    python scripts/build_kb.py            # use cached raw files when present
+    python scripts/build_kb.py            # use bundled processed law snapshots
     python scripts/build_kb.py --refresh  # re-download everything from the live sources
 """
 import argparse
