@@ -47,6 +47,12 @@ URDU_PROMPT = ("Explain in simple Urdu (اردو script only, 2-3 sentences) wha
                "under GDPR means for a customer.")
 ROMAN_PROMPT = ("Translate this Roman Urdu question into English. Reply with the English sentence only.\n"
                 "Roman Urdu: kya meri clinic ka intake form HIPAA ke mutabiq hai ya nahi?")
+ROMAN_WRITING_PROMPT = (
+    "Rewrite the supplied facts in simple Roman Urdu using Latin script only. "
+    "Keep citation [1] and retain the exception. Use two sentences. "
+    "Facts: A customer can ask for their personal data to be deleted. "
+    "The organization may retain the data when it has a legal obligation to keep it [1]."
+)
 
 
 def urdu_ratio(t: str) -> float:
@@ -57,7 +63,7 @@ def urdu_ratio(t: str) -> float:
 def bench_llm(model: str) -> dict:
     res = {"model": model}
     llm.chat("hi", model=model, max_tokens=1)  # load into RAM (not timed)
-    correct, times = 0, []
+    correct, false_compliance, times = 0, 0, []
     for req, passage, gold in AUDIT_CASES:
         prompt = (f"You are a strict compliance auditor.\nREQUIREMENT: {req}\nDOCUMENT PASSAGE: {passage}\n"
                   "Does the passage satisfy the requirement? status = met, partial or missing. "
@@ -66,8 +72,10 @@ def bench_llm(model: str) -> dict:
         out = llm.chat_json(prompt, AUDIT_SCHEMA, model=model, max_tokens=120)
         times.append(time.perf_counter() - t0)
         correct += out.get("status") == gold
+        false_compliance += out.get("status") == "met" and gold != "met"
     res["audit_accuracy"] = f"{correct}/{len(AUDIT_CASES)}"
     res["audit_avg_s"] = round(sum(times) / len(times), 2)
+    res["audit_false_compliance"] = false_compliance
 
     t0 = time.perf_counter()
     ur = llm.chat(URDU_PROMPT, model=model, max_tokens=200, temperature=0.2)
@@ -79,6 +87,12 @@ def bench_llm(model: str) -> dict:
     en = llm.chat(ROMAN_PROMPT, model=model, max_tokens=60)
     res["roman_s"] = round(time.perf_counter() - t0, 2)
     res["roman_translation"] = en[:200]
+
+    t0 = time.perf_counter()
+    roman = llm.chat(ROMAN_WRITING_PROMPT, model=model, max_tokens=160, temperature=0.2)
+    res["roman_writing_s"] = round(time.perf_counter() - t0, 2)
+    res["roman_writing_sample"] = roman
+    res["roman_writing_has_citation"] = "[1]" in roman
     return res
 
 
