@@ -263,6 +263,9 @@ FETCHERS = {"GDPR": fetch_gdpr, "HIPAA": fetch_hipaa, "PDPB": fetch_pdpb}
 def fetch_all(refresh: bool = False, frameworks=None) -> dict[str, list[dict]]:
     res = {}
     for fw in frameworks or FETCHERS:
+        if not refresh and (cached := load_processed(fw)):
+            res[fw] = cached
+            continue
         provs = FETCHERS[fw](refresh=refresh)
         (config.REG_PROCESSED / f"{fw.lower()}.json").write_text(
             json.dumps(provs, ensure_ascii=False, indent=1), encoding="utf-8")
