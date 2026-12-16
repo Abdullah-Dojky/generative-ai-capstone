@@ -18,6 +18,11 @@ offline:
 All models run locally in **Ollama** (`qwen3:1.7b`, `gemma3:4b`, `embeddinggemma`). No cloud API, no
 API key, and no data leaves the machine.
 
+**Two checks, not one.** Most tools only read the policy. Nigran also opens the website and compares what it
+does with what the policy says (**Reality Check** tab). In our test of 34 Pakistani websites, 28 contacted
+tracking companies before any click, and the policies named the company in 21 of 75 cases. See
+[docs/defence.md](docs/defence.md) for the research, the results and their limits.
+
 | | Covered |
 |---|---|
 | 🇪🇺 **GDPR** | Regulation (EU) 2016/679, all 99 articles |
@@ -112,6 +117,8 @@ python -m nigran.mcp_server      # the regulatory MCP server on its own (see doc
 * Bounded reflection (`NIGRAN_MAX_REFLECTION=1`), LangGraph recursion limit, JSON-schema constrained
   decoding, capped output tokens.
 * Scores come from deterministic code, not from the LLM.
+* The **Document Guard** removes lines that try to give orders to the AI and shows them in the report. See
+  [docs/threat_model.md](docs/threat_model.md), which also covers monitoring and cost.
 
 ---
 
@@ -122,24 +129,26 @@ verdicts in `eval/gold.json`; acceptable labels are listed where a reasonable au
 
 | Metric | Result |
 |---|---|
-| Verdict accuracy (66 requirements, 5 documents) | **0.788** |
-| Strict accuracy (first gold label only) | 0.727 |
-| False "compliant" verdicts outside acceptable labels (saved verdicts recounted) | **7 of 66** |
-| Historical count restricted to primary "missing" labels | **1 of 66** |
+| Verdict accuracy (66 requirements, 5 documents) | **0.818** |
+| Strict accuracy (first gold label only) | 0.742 |
+| Wrong "met" verdicts | **4 of 66** |
+| Accuracy on a new document never used for tuning (25 requirements) | **0.600**, 1 wrong "met" |
+| One prompt, same model, same 66 requirements | 0.530, 27 wrong "met" |
 | False alarms ("missing" when present) | 0 |
-| Verdicts with a verified quote (grounded) | 1.0 |
+| Verdicts with a verified quote (grounded) | 0.868 |
 | Document type / law detection | 5/5, recall 1.0 |
-| Time per requirement (CPU only) | 4.3 s |
+| Time per requirement (CPU only) | 5.2 s |
 
 How we got there:
 
 | Version | Change | Accuracy | False compliance | s / req |
 |---|---|---|---|---|
-| v1 | baseline | 0.591 | 5 | 5.03 |
-| v2 | keyword rerank + absence detector | 0.727 | 2 | 3.47 |
-| v2 + gemma3:4b auditor | bigger model | 0.682 | 3 | 7.77 |
-| v3 | Critic: vague wording, keyword grounding | 0.758 | 1 | 4.78 |
-| v4 (final) | Urdu keywords for every requirement | 0.788 | 1 | 4.28 |
+| v1 | baseline | 0.591 | 13 | 5.03 |
+| v2 | keyword rerank + absence detector | 0.727 | 10 | 3.47 |
+| v2 + gemma3:4b auditor | bigger model | 0.682 | 17 | 7.77 |
+| v3 | Critic: vague wording, keyword grounding | 0.758 | 5 | 4.78 |
+| v4 | Urdu keywords for every requirement | 0.788 | 7 | 4.28 |
+| December 2026 (current) | stricter quote check, Document Guard | 0.818 | 4 | 5.18 |
 
 The pipeline mattered more than model size: the 4B auditor was worse and twice as slow. Details in
 [docs/report.md](docs/report.md).
@@ -184,21 +193,25 @@ nigran/
   mcp_client.py               synchronous MCP client used by the agents
   graph.py                    LangGraph workflow
   report.py                   Markdown / HTML / JSON reports
+  website.py                  opens a site in a real browser and records trackers, cookies and forms
+  agents/reality.py           Reality Check: compares the recorded facts with the policy
+  agents/guard.py             Document Guard against prompt injection
   agents/                     coordinator, analyst, researcher, auditor, critic, risk, reporter, qa,
                               translator, prompts
   regulations/fetchers.py     live fetchers (gdpr-info.eu, eCFR API, MoITT PDF)
   regulations/checklists.py   46 requirements with rubric, citation, severity, trilingual fixes
 data/samples/                 5 fictional test documents (one in Urdu)
+data/demo_site/               fictional clinic website for the Reality Check demo (works offline)
 eval/                         gold labels, evaluation runner, results
 scripts/                      build_kb.py, audit_cli.py, ask.py (chat from the terminal), benchmark_models.py
-docs/                         model_selection.md, mcp.md, report.md
+docs/                         defence.md, threat_model.md, model_selection.md, mcp.md, report.md
 tests/                        pytest suite
 ```
 
 ## Limitations
 
-* An automated pre-audit, **not legal advice**. It checks what a document *says*, not what an
-  organisation *does*.
+* An automated pre-audit, **not legal advice**. Reality Check sees one page visit. It cannot
+  see what an organisation does inside its own systems.
 * Pakistan's PDPB is still a **draft bill**. Re-sync when the enacted Act is published.
 * Small CPU models make mistakes. The evaluation section shows how often, and the Critic and absence
   detector exist to catch the most harmful ones (false "compliant" verdicts).

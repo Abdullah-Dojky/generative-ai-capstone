@@ -1,0 +1,928 @@
+{
+ "summary": {
+  "model": "gemma3:4b",
+  "embed": "none (single prompt)",
+  "requirements": 66,
+  "coordinator_mode": "gold_overrides",
+  "accuracy": 0.712,
+  "strict_accuracy": 0.576,
+  "false_compliance": 10,
+  "false_alarm": 0,
+  "not_evaluated": 0,
+  "grounded": 0.96,
+  "unverifiable_quotes": 2,
+  "seconds_total": 806.9,
+  "seconds_per_requirement": 12.23
+ },
+ "documents": [
+  {
+   "doc": "fintech_privacy_policy.md",
+   "seconds": 303.3,
+   "n": 26,
+   "accuracy": 0.654
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "seconds": 107.8,
+   "n": 9,
+   "accuracy": 0.889
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "seconds": 158.3,
+   "n": 12,
+   "accuracy": 0.833
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "seconds": 118.1,
+   "n": 8,
+   "accuracy": 0.875
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "seconds": 119.4,
+   "n": 11,
+   "accuracy": 0.455
+  }
+ ],
+ "rows": [
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "PaySaathi Digital (Pvt) Ltd (\"PaySaathi\", \"we\", \"us\") operates the PaySaathi mobile wallet and bill-payment app.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N02",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N03",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "When you open a wallet we collect your full name, CNIC number, date of birth, mobile number, email address and a selfie for identity verification.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N04",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "We use your information to open and operate your wallet, verify your identity (KYC) as required by the State Bank of Pakistan, process payments and bill transfers, detect fraud, provide customer support, and send you offers about our products.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "We share your information with our banking partners, payment networks, cloud hosting providers, identity-verification vendors and, when legally required, with law enforcement agencies and regulators.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N06",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "Some of our service providers store data on servers located outside Pakistan, including in Singapore and Ireland.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N07",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "We keep your information for as long as necessary for business purposes.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N08",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "You can ask us for a copy of the personal information we hold about you, and you can ask us to delete your account by emailing support@paysaathi.example.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N09",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "You can unsubscribe from marketing messages using the link in any email.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N10",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N11",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N12",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "When you use the app we collect transaction history, bank account details you link, device identifiers, IP address and approximate location.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N13",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "We take the security of your data very seriously and use industry-standard measures to protect it.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-N14",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Our services are not intended for anyone under 18 years of age.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "GDPR-C02",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "PaySaathi Digital (Pvt) Ltd (\"PaySaathi\", \"we\", \"us\") operates the PaySaathi mobile wallet and bill-payment app.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "We share your information with our banking partners, payment networks, cloud hosting providers, identity-verification vendors and, when legally required, with law enforcement agencies and regulators.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-03",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "quote": "You can ask us for a copy of the personal information we hold about you, and you can ask us to delete your account by emailing support@paysaathi.example.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "You can ask us for a copy of the personal information we hold about you, and you can ask us to delete your account by emailing support@paysaathi.example.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-05",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "Some of our service providers store data on servers located outside Pakistan, including in Singapore and Ireland.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-06",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "We take the security of your data very seriously and use industry-standard measures to protect it.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-07",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "We keep your information for as long as necessary for business purposes.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-08",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "You can ask us for a copy of the personal information we hold about you, and you can ask us to delete your account by emailing support@paysaathi.example.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-09",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "You can unsubscribe from marketing messages using the link in any email.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-10",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Our services are not intended for anyone under 18 years of age.",
+   "verified": true
+  },
+  {
+   "doc": "fintech_privacy_policy.md",
+   "req": "PDPB-11",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "You can ask us for a copy of the personal information we hold about you, and you can ask us to delete your account by emailing support@paysaathi.example.",
+   "verified": true
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A01",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "I authorize Shifa Care Family Clinic to release my medical records, diagnoses and treatment information to my insurance company for the purpose of processing claims and payment for my care.",
+   "verified": true
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A02",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A03",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "HIPAA-A04",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-03",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "I consent to examination and treatment by the physicians and staff of Shifa Care Family Clinic.",
+   "verified": true
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-07",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-09",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "clinic_intake_form.md",
+   "req": "PDPB-10",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-N13",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "The Processor shall implement appropriate technical and organisational measures, including encryption of data at rest (AES-256) and in transit (TLS 1.2+), role-based access control, multi-factor authentication for administrators, daily encrypted backups and annual penetration testing.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "The Processor provides cloud accounting and customer analytics services. The subject-matter of the processing is the hosting and analysis of the Controller’s customer and order data. Processing will continue for the term of the Master Services Agreement.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "The Processor shall process Personal Data only on documented instructions from the Controller, including with regard to transfers of personal data to a third country, unless required to do so by applicable law.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P03",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "The Processor shall ensure that all employees and contractors authorised to process Personal Data have committed themselves to confidentiality or are under an appropriate statutory obligation of confidentiality.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "The Processor may engage sub-processors to help provide the services. The current sub-processors are listed on the Processor’s website.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "The Processor shall notify the Controller without undue delay, and in any event within 48 hours, after becoming aware of a personal data breach, and shall provide all information reasonably required for the Controller to meet its notification obligations.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "Upon termination of the services, the Processor shall, at the choice of the Controller, delete or return all Personal Data to the Controller and delete existing copies, unless storage is required by law.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "GDPR-P07",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "The Processor shall process Personal Data only on documented instructions from the Controller, including with regard to transfers of personal data to a third country, unless required to do so by applicable law.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-05",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "quote": "Personal Data will be transferred from the European Union to Pakistan.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "The Processor shall implement appropriate technical and organisational measures, including encryption of data at rest (AES-256) and in transit (TLS 1.2+), role-based access control, multi-factor authentication for administrators, daily encrypted backups and annual penetration testing.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-07",
+   "gold": "met",
+   "acceptable": [
+    "met",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "quote": "The Processor shall process Personal Data only on documented instructions from the Controller, including with regard to transfers of personal data to a third country, unless required to do so by applicable law.",
+   "verified": true
+  },
+  {
+   "doc": "saas_data_processing_agreement.md",
+   "req": "PDPB-08",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": false,
+   "quote": "The Processor shall notify the Controller without undue delay, and in any event within 48 hours, after becoming aware of a personal data breach, and shall provide all information reasonably required for the Controller to meet its notification obligations.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "We may use your health information and share it with other professionals who are treating you. Example: your doctor may share your lab results with a specialist you are referred to.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N03",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "We will not use or share your information for marketing purposes, sell your information, or share most psychotherapy notes unless you give us written permission.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N04",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Get a copy of your medical record. You can ask to see or get an electronic or paper copy of your record.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "We are required by law to maintain the privacy and security of your protected health information.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "If you feel your rights have been violated, you can complain to our Privacy Officer, or file a complaint with the U.S. Department of Health and Human Services Office for Civil Rights.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Privacy Officer, Riverbend Community Health Center, 200 River Road, Springfield. Phone: (555) 010-4477.",
+   "verified": true
+  },
+  {
+   "doc": "hipaa_notice_of_privacy_practices.md",
+   "req": "HIPAA-N08",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "Electronic health records are encrypted, access is limited by role with unique user IDs, and all access is recorded in audit logs that are reviewed monthly.",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "جب آپ اکاؤنٹ بناتے ہیں تو ہم آپ کا نام، موبائل نمبر، ای میل، ترسیل کا پتہ اور شناختی کارڈ نمبر جمع کرتے ہیں۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "ہم آپ کی معلومات کوریئر کمپنیوں اور ادائیگی کے اداروں کے ساتھ شیئر کرتے ہیں تاکہ آپ کا آرڈر پہنچایا جا سکے۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-03",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "اس کے لیے privacy@bazarenau.example پر ای میل کریں۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "آپ کسی بھی وقت اپنی معلومات دیکھنے اور ان کی درستی کی درخواست کر سکتے ہیں.",
+   "verified": false
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-05",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "آپ کا ڈیٹا انکرپٹڈ سرورز پر رکھا جاتا ہے اور صرف مجاز عملہ ہی اس تک رسائی رکھتا ہے۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "ہمرا عملہ ہر سال ڈیٹا سیکیورٹی کی تربیت لیتا ہے۔",
+   "verified": false
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-07",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "ہم آپ کی معلومات آرڈر کی ترسیل، ادائیگی کی کارروائی، کسٹمر سپورٹ اور آپ کو نئی پیشکشوں کے پیغامات بھیجنے کے لیے استعمال کرتے ہیں۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-08",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "اگر آپ کو کوئی شکایت ہو تو ہماری کسٹمر سروس سے رابطہ کریں۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-09",
+   "gold": "missing",
+   "acceptable": [
+    "missing",
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": false,
+   "quote": "آپ کا ڈیٹا انکرپٹڈ سرورز پر رکھا جاتا ہے اور صرف مجاز عملہ ہی اس تک رسائی رکھتا ہے۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-10",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "آپ کسی بھی وقت اپنی معلومات دیکھنے اور ان کی درستی کی درخواست کر سکتے ہیں۔",
+   "verified": true
+  },
+  {
+   "doc": "urdu_privacy_notice.md",
+   "req": "PDPB-11",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": false,
+   "quote": "اگر آپ کو کوئی شکایت ہو تو ہماری کسٹمر سروس سے رابطہ کریں۔",
+   "verified": true
+  }
+ ]
+}

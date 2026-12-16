@@ -15,6 +15,7 @@ transport). The same server can be plugged into any MCP host (Claude Desktop, Cl
 | `check_for_updates(framework?)` | Asks the live official source (eCFR versioner API for HIPAA) whether the law changed since the last sync |
 | `sync_regulations(framework?)` | Re-downloads from the live source and re-indexes only what changed |
 | `audit_document(file_path, frameworks?, language?)` | Runs the complete 7-agent audit and returns the Markdown report |
+| `scan_website(url)` | Opens a public website in a clean browser and returns trackers, cookies, form fields and the privacy policy text |
 
 Resource template: `regulation://{framework}/{ref}`.
 

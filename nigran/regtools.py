@@ -70,7 +70,14 @@ def sync_regulations(framework: str | None = None, refresh: bool = True) -> dict
     return {"result": get_kb().build(frameworks=fws, refresh=refresh, progress=lambda *_: None)}
 
 
+def scan_website(url: str) -> dict:
+    """Open a public website like a first-time visitor and record what it does."""
+    from .website import scan_website as scan
+    return scan(url, timeout=110)
+
+
 TOOLS = {
+    "scan_website": scan_website,
     "list_frameworks": list_frameworks,
     "search_regulations": search_regulations,
     "get_provision": get_provision,

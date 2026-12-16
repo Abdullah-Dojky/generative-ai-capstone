@@ -1,0 +1,425 @@
+{
+ "summary": {
+  "model": "qwen3:1.7b",
+  "embed": "embeddinggemma",
+  "requirements": 25,
+  "coordinator_mode": "gold_overrides",
+  "accuracy": 0.6,
+  "strict_accuracy": 0.6,
+  "false_compliance": 1,
+  "false_compliance_missing_primary": 0,
+  "not_evaluated": 0,
+  "false_alarm": 2,
+  "grounded": 1.0,
+  "rechecked": 3,
+  "seconds_total": 100.9,
+  "seconds_per_requirement": 4.04,
+  "doc_type_accuracy": null,
+  "framework_recall": null
+ },
+ "documents": [
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "seconds": 100.9,
+   "n": 25,
+   "accuracy": 0.6,
+   "doc_type_ok": true,
+   "framework_recall": 1.0,
+   "frameworks": [
+    "GDPR",
+    "PDPB"
+   ],
+   "doc_type": "privacy_notice",
+   "score": 45.3,
+   "timings": {
+    "coordinator": 11.46,
+    "document_analyst": 4.91,
+    "regulatory_researcher": 10.5,
+    "compliance_auditor": 52.8,
+    "critic_round1": 0.01,
+    "compliance_auditor_round2": 13.02,
+    "critic_round2": 0.02,
+    "risk_analyst": 0.0,
+    "report_writer": 8.11
+   }
+  }
+ ],
+ "rows": [
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.407
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N02",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.343
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N03",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.487
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.241
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.309
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N06",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.251
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.509
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N08",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.331
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N09",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.297
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N10",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.325
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N11",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.279
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N12",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.415
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N13",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.456
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N14",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.435
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.485
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.341
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-03",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 2,
+   "kw": 1,
+   "sim": 0.243
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-04",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.447
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-05",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.324
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 2,
+   "sim": 0.462
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.474
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-08",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.258
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-09",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 1,
+   "sim": 0.359
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-10",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "verified": true,
+   "rounds": 1,
+   "kw": 3,
+   "sim": 0.47
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-11",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "verified": false,
+   "rounds": 1,
+   "kw": 0,
+   "sim": 0.306
+  }
+ ]
+}

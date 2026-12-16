@@ -1,0 +1,16 @@
+{
+ "broken_promises": 10,
+ "honest_sentences": 12,
+ "rule": {
+  "caught": 10,
+  "false_accusations": 1
+ },
+ "model": {
+  "caught": 10,
+  "false_accusations": 12
+ },
+ "rule_and_model": {
+  "caught": 10,
+  "false_accusations": 1
+ }
+}

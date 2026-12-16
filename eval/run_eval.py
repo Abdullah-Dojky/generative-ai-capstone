@@ -36,7 +36,10 @@ def main():
     ap.add_argument("--tag", default="default")
     ap.add_argument("--docs", nargs="*", help="subset of file names")
     ap.add_argument("--coordinator", action="store_true", help="let the coordinator choose type/frameworks")
+    ap.add_argument("--heldout", action="store_true", help="use the held-out document in eval/heldout")
     a = ap.parse_args()
+    gold_path = ROOT / "eval" / ("heldout/gold.json" if a.heldout else "gold.json")
+    doc_dir = gold_path.parent if a.heldout else ROOT / "data" / "samples"
     if a.model:
         config.LLM_MODEL = a.model
         config.WRITER_MODELS["en"] = a.model
@@ -45,7 +48,7 @@ def main():
     from nigran.graph import run_audit
     from nigran.mcp_client import connect
 
-    gold = json.loads((ROOT / "eval" / "gold.json").read_text(encoding="utf-8"))["documents"]
+    gold = json.loads(gold_path.read_text(encoding="utf-8"))["documents"]
     if a.docs:
         gold = [g for g in gold if g["file"] in a.docs]
     if not gold:
@@ -54,7 +57,7 @@ def main():
     llm.chat("hi", max_tokens=1)
     rows, per_doc = [], []
     for g in gold:
-        path = ROOT / "data" / "samples" / g["file"]
+        path = doc_dir / g["file"]
         text = load_document(path.read_bytes(), path.name)
         t0 = time.perf_counter()
         st = run_audit(text, path.name, tools=tools, language="en",

@@ -18,6 +18,7 @@ from .agents.auditor import compliance_auditor
 from .agents.base import AuditContext, AuditState
 from .agents.coordinator import coordinator
 from .agents.critic import critic, route_after_critic
+from .agents.guard import inspect
 from .agents.reporter import report_writer
 from .agents.researcher import regulatory_researcher
 from .agents.risk import risk_analyst
@@ -80,6 +81,9 @@ def stream_audit(text: str, filename: str = "document", *, frameworks=None, lang
     stats0 = dict(llm.STATS)
     t0 = time.perf_counter()
     state: dict = {}
+    text, quarantined = inspect(text)  # the document is evidence, never an instruction
+    if quarantined:
+        yield "event", ("Document Guard", f"Removed {len(quarantined)} line(s) that try to instruct the auditor")
     cfg = {"configurable": {"ctx": ctx}, "recursion_limit": 30}
     for mode, chunk in GRAPH.stream(_initial(text, filename, frameworks, language, doc_type), cfg,
                                     stream_mode=["custom", "values"]):
@@ -94,6 +98,7 @@ def stream_audit(text: str, filename: str = "document", *, frameworks=None, lang
     state["llm_stats"] = {k: (round(llm.STATS[k] - stats0[k], 2)) for k in llm.STATS}
     state["mcp_calls"] = list(getattr(tools, "log", []))
     state["mcp_transport"] = getattr(tools, "transport", "?")
+    state["quarantined"] = quarantined
     state["law"] = {rid: ev["law"] for rid, ev in state.get("evidence", {}).items()}
     state["_doc_index"] = ctx.doc_index  # reused by the Q&A agent (not serialised)
     yield "done", state

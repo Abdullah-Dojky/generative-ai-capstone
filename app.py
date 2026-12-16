@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 from pathlib import Path
 
@@ -21,6 +22,21 @@ st.set_page_config(page_title="Nigran AI - Compliance Audit Agent", page_icon="�
 TXT = {
     "lang": {"en": "Language", "ur": "زبان", "roman": "Zaban"},
     "tab_audit": {"en": "🔍 Audit a document", "ur": "🔍 دستاویز کا آڈٹ", "roman": "🔍 Document ka audit"},
+    "tab_real": {"en": "🔎 Reality Check", "ur": "🔎 سچائی کی جانچ", "roman": "🔎 Sachai ki jaanch"},
+    "real_intro": {"en": "A policy can look perfect and still be untrue. Enter a website: Nigran opens it like a first-time visitor, records which companies receive data, and compares that with the site's own privacy policy.",
+                   "ur": "پالیسی دیکھنے میں مکمل ہو کر بھی غلط ہو سکتی ہے۔ ویب سائٹ کا پتہ لکھیں: نگران اسے نئے صارف کی طرح کھولتا ہے، دیکھتا ہے کہ ڈیٹا کن کمپنیوں کو جاتا ہے، اور اس کا موازنہ ویب سائٹ کی اپنی پرائیویسی پالیسی سے کرتا ہے۔",
+                   "roman": "Policy dekhne mein mukammal ho kar bhi jhooti ho sakti hai. Website likhein: Nigran usay naye visitor ki tarah kholta hai, dekhta hai ke data kin companies ko jata hai, aur is ka muqabla website ki apni privacy policy se karta hai."},
+    "real_run": {"en": "Check this website", "ur": "ویب سائٹ چیک کریں", "roman": "Website check karein"},
+    "real_demo": {"en": "Use the demo clinic", "ur": "نمونہ کلینک آزمائیں", "roman": "Demo clinic try karein"},
+    "real_tracking": {"en": "Tracking companies", "ur": "ٹریکنگ کمپنیاں", "roman": "Tracking companies"},
+    "real_named": {"en": "Named in the policy", "ur": "پالیسی میں نام موجود", "roman": "Policy mein naam"},
+    "real_hidden": {"en": "Not disclosed", "ur": "ظاہر نہیں کی گئیں", "roman": "Zahir nahi ki gayin"},
+    "real_broken": {"en": "Broken promises", "ur": "ٹوٹے ہوئے وعدے", "roman": "Toote hue waday"},
+    "real_did": {"en": "What the website did", "ur": "ویب سائٹ نے کیا کیا", "roman": "Website ne kya kiya"},
+    "real_says": {"en": "What the policy says", "ur": "پالیسی کیا کہتی ہے", "roman": "Policy kya kehti hai"},
+    "real_nothing": {"en": "Nothing about this.", "ur": "اس بارے میں کچھ نہیں۔", "roman": "Is bare mein kuch nahi."},
+    "real_draft": {"en": "Suggested policy section (built only from the recorded facts)", "ur": "پالیسی کے لیے تجویز کردہ حصہ (صرف ریکارڈ شدہ حقائق سے)", "roman": "Policy ke liye tajweez karda hissa (sirf recorded facts se)"},
+    "real_audit": {"en": "Audit this policy against the laws", "ur": "اس پالیسی کا قوانین کے مطابق آڈٹ کریں", "roman": "Is policy ka qawaneen ke mutabiq audit karein"},
     "tab_chat": {"en": "💬 Ask Nigran", "ur": "💬 نگران سے پوچھیں", "roman": "💬 Nigran se poochein"},
     "tab_laws": {"en": "📚 Regulations", "ur": "📚 قوانین", "roman": "📚 Qawaneen"},
     "tab_how": {"en": "🧠 How it works", "ur": "🧠 یہ کیسے کام کرتا ہے", "roman": "🧠 Ye kaise kaam karta hai"},
@@ -84,7 +100,10 @@ def get_tools():
 
 @st.cache_resource(show_spinner=False)
 def warm():
-    llm.warmup()
+    """Load the models in the background, so the page opens at once."""
+    import threading
+
+    threading.Thread(target=llm.warmup, daemon=True, name="warmup").start()
     return True
 
 
@@ -138,7 +157,7 @@ st.markdown(f'<div class="hero"><h1>🛡️ {t("title", lang)}</h1><p>{t("taglin
 if is_rtl(lang):
     st.markdown('<style>.hero{direction:rtl;text-align:right}</style>', unsafe_allow_html=True)
 
-tab_audit, tab_chat, tab_laws, tab_how = st.tabs([L("tab_audit"), L("tab_chat"), L("tab_laws"), L("tab_how")])
+tab_audit, tab_real, tab_chat, tab_laws, tab_how = st.tabs([L("tab_audit"), L("tab_real"), L("tab_chat"), L("tab_laws"), L("tab_how")])
 
 AGENT_ORDER = ["Coordinator", "Document Analyst", "Regulatory Researcher", "Compliance Auditor", "Critic",
                "Risk Analyst", "Report Writer"]
@@ -266,6 +285,11 @@ with tab_audit:
         st.caption(f"{t('doc_type', lang)}: **{DOC_TYPES[audit['doc_type']][lang]}** · "
                    f"{t('frameworks', lang)}: **{', '.join(audit['frameworks'])}** · ⏱ {audit['elapsed']} s · "
                    f"{audit['llm_stats']['llm_calls']} LLM calls · {len(audit['mcp_calls'])} MCP calls")
+        if audit.get("quarantined"):
+            st.warning("**Document Guard:** this document contains text that tries to instruct the auditor. "
+                       "It was removed before the audit.")
+            for q in audit["quarantined"]:
+                st.text("• " + q)
         fcols = st.columns(len(s["frameworks"]))
         for col, (fw, v) in zip(fcols, s["frameworks"].items()):
             with col:
@@ -297,7 +321,7 @@ with tab_audit:
                             + (" · 🔁 re-checked by Critic" if row["rounds"] > 1 else ""), unsafe_allow_html=True)
                 st.markdown(f"**{t('evidence', lang)}**")
                 if row["quote"]:
-                    st.markdown(f'<div class="quote">“{row["quote"]}” <small>({row["clause"]} {row["clause_heading"]})</small></div>',
+                    st.markdown(f'<div class="quote">“{html.escape(row["quote"])}” <small>({row["clause"]} {html.escape(row["clause_heading"])})</small></div>',
                                 unsafe_allow_html=True)
                 else:
                     st.caption(t("no_evidence", lang))
@@ -361,6 +385,88 @@ with tab_audit:
                           for c in audit["mcp_calls"]], use_container_width=True, hide_index=True)
             st.markdown("**LLM usage**")
             st.json(audit["llm_stats"])
+
+# ============================================================================ REALITY CHECK TAB
+with tab_real:
+    st.markdown(wrap(L("real_intro"), lang), unsafe_allow_html=True)
+    r1, r2, r3 = st.columns([4, 1.4, 1.4], vertical_alignment="bottom")
+    site_url = r1.text_input("Website", placeholder="https://example.com", key="real_url")
+    go = r2.button(L("real_run"), type="primary", use_container_width=True, disabled=not site_url.strip())
+    demo = r3.button(L("real_demo"), use_container_width=True)
+    if go or demo:
+        from nigran.agents.reality import reality_check
+        from nigran.website import DEMO_URL
+
+        with st.status(L("agents_working"), expanded=True) as status:
+            result = reality_check(DEMO_URL if demo else site_url.strip(), tools=tools, language=lang,
+                                   emit=lambda agent, msg: st.text(f"{agent} · {msg}"))
+            status.update(label=result.get("error") or f"{L('done')} · {result['seconds']} s",
+                          state="error" if "error" in result else "complete", expanded="error" in result)
+        st.session_state["reality"] = None if "error" in result else result
+
+    real = st.session_state.get("reality")
+    if real:
+        from nigran.agents.reality import to_markdown as reality_markdown
+
+        scan = real["scan"]
+        st.subheader(scan["title"] or scan["site"])
+        st.caption(f"{scan['final_url']} · {scan['scanned']} · policy: {scan['policy_url'] or '-'}")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric(L("real_tracking"), real["companies"])
+        k2.metric(L("real_named"), real["named"])
+        k3.metric(L("real_hidden"), real["undisclosed"])
+        k4.metric(L("real_broken"), real["contradictions"])
+        icons = {"critical": "🛑", "high": "❌", "medium": "⚠️", "low": "🔹", "ok": "✅"}
+        for i, f in enumerate(real["findings"]):
+            with st.expander(f"{icons[f['severity']]} {f['title']}", expanded=f["severity"] == "critical"):
+                left, right = st.columns(2)
+                left.markdown(f"**{L('real_did')}**")
+                left.text(f["observed"])
+                right.markdown(f"**{L('real_says')}**")
+                if f["quote"]:
+                    right.markdown(f'<div class="quote">“{html.escape(f["quote"])}”</div>', unsafe_allow_html=True)
+                else:
+                    right.text(L("real_nothing"))
+                if f["note"]:
+                    st.caption(f["note"])
+                st.markdown(f"**{t('fix', real['language'])}**")
+                st.markdown(wrap(f["fix"], real["language"]), unsafe_allow_html=True)
+                for fw, ref in f["law"]:
+                    law = real["law"][f"{fw} {ref}"]
+                    st.caption(f"{fw} {ref} · {law['title']}")
+        if real["disclosure_text"]:
+            st.markdown(f"#### {L('real_draft')}")
+            st.code(real["disclosure_text"], language=None, wrap_lines=True)
+        b1, b2 = st.columns(2)
+        b1.download_button(L("download"), reality_markdown(real), f"{scan['site']}_reality_check.md", use_container_width=True)
+        if real["policy_text"] and b2.button(L("real_audit"), use_container_width=True):
+            from nigran.graph import run_audit
+
+            with st.spinner(L("agents_working")):
+                st.session_state["audit"] = run_audit(real["policy_text"], f"{scan['site']} privacy policy", language=lang,
+                                                      doc_type="privacy_notice", tools=tools)
+            st.session_state["chat"] = []
+            st.session_state["reality_note"] = True
+            st.rerun()
+        if st.session_state.pop("reality_note", False):
+            st.success(f"{L('done')} → {L('tab_audit')}")
+        st.caption("One automated visit to the home page, with nothing clicked. These are leads for human review, not legal findings.")
+
+    study_file = config.ROOT / "eval" / "results" / "field_study" / "summary.json"
+    if study_file.exists():
+        study = json.loads(study_file.read_text(encoding="utf-8"))
+        a = study["all"]
+        st.divider()
+        st.markdown(f"#### Our field study: {a['sites_scanned']} Pakistani websites, December 2026")
+        f1, f2, f3 = st.columns(3)
+        f1.metric("Contacted trackers before any consent", f"{a['pct_with_trackers']:.0f}%")
+        f2.metric("Tracker data flows named in the policy", f"{a['pct_flows_named']:.0f}%")
+        f3.metric("Trackers but no visible cookie banner", f"{a['pct_tracking_without_visible_consent_banner']:.0f}%")
+        st.dataframe([{"Sector": k, "Websites": v["sites_scanned"], "With trackers": v["sites_with_trackers"],
+                       "Data flows": v["tracker_flows"], "Named in policy": v["flows_named"]}
+                      for k, v in study["sectors"].items()], hide_index=True, use_container_width=True)
+        st.caption("A hand-picked sample, so it shows a pattern, not a national average. Any mention of a company counted as "
+                   "naming it. Results for single sites are not published.")
 
 # ============================================================================ CHAT TAB
 with tab_chat:
@@ -454,6 +560,8 @@ digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#e6f
 | Retrieval | ChromaDB dense + BM25, Reciprocal Rank Fusion, keyword rerank | exact legal terms + cross-lingual meaning |
 | Tools | MCP server (`nigran-regulatory`, stdio) | standard tool protocol; also usable from Claude Desktop |
 | Orchestration | LangGraph state machine with a reflection loop | explicit, traceable hand-offs |
+| Reality Check | real browser visit (Playwright) + rules, no LLM | the LLM judge accused all 12 honest test sentences, the rules accused none |
+| Document Guard | rules run before any agent reads the text | a document cannot order the auditor to pass it |
 | Guardrails | evidence-quote verification, absence detector, bounded reflection, severity-weighted deterministic scoring | no compliance claim without evidence |
 """)
     res_dir = config.ROOT / "eval" / "results"

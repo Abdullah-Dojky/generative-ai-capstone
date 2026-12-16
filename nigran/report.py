@@ -39,6 +39,9 @@ def to_markdown(state: dict) -> str:
     lines += [f"**{t('doc_type', lang)}:** {DOC_TYPES[state['doc_type']].get(lang)}  ",
               f"**{t('frameworks', lang)}:** {', '.join(state['frameworks'])}  ",
               f"**{t('score', lang)}:** {s['overall']}/100 - {label(RISK, s['risk'], lang)}", ""]
+    if state.get("quarantined"):
+        lines += ["**⚠️ Text that tries to instruct the auditor was removed before the audit:**", ""]
+        lines += [f"- “{q}”" for q in state["quarantined"]] + [""]
     lines += ["| Framework | Score | Risk | ✅ | ⚠️ | ❌ |", "|---|---|---|---|---|---|"]
     for fw, v in s["frameworks"].items():
         lines.append(f"| {fw} | {v['score']} | {label(RISK, v['risk'], lang)} | {v['met']} | {v['partial']} | {v['missing']} |")
@@ -82,7 +85,7 @@ blockquote{{color:#4b5563}} @media print{{body{{margin:0}}}}
 
 def to_json(state: dict) -> str:
     keep = ["filename", "language", "doc_language", "doc_type", "frameworks", "plan_reasoning", "doc_profile",
-            "scores", "priorities", "summary", "timings", "elapsed", "llm_stats", "mcp_transport"]
+            "scores", "priorities", "summary", "quarantined", "timings", "elapsed", "llm_stats", "mcp_transport"]
     data = {k: state.get(k) for k in keep}
     data["findings"] = findings_rows(state)
     if state.get("rewrite_drafts"):

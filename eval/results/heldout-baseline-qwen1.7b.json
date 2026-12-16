@@ -1,0 +1,353 @@
+{
+ "summary": {
+  "model": "qwen3:1.7b",
+  "embed": "none (single prompt)",
+  "requirements": 25,
+  "coordinator_mode": "gold_overrides",
+  "accuracy": 0.52,
+  "strict_accuracy": 0.52,
+  "false_compliance": 12,
+  "false_alarm": 0,
+  "not_evaluated": 0,
+  "grounded": 0.16,
+  "unverifiable_quotes": 21,
+  "seconds_total": 87.8,
+  "seconds_per_requirement": 3.51
+ },
+ "documents": [
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "seconds": 87.8,
+   "n": 25,
+   "accuracy": 0.52
+  }
+ ],
+ "rows": [
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Parhai Learning (Pvt) Ltd, 22-B Gulberg III, Lahore, Pakistan.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N02",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Hello@parhaipoint.example",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N03",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "To provide the service, billing, support, and marketing.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Consent, contract, legal obligation, and legitimate interests.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Service providers, payment processors, and banks.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N06",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Transfers abroad are disclosed and a safeguard (SCCs) is named.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "60 days for lesson recordings, 12 months for account information, 6 years for tutor payment records.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N08",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Access, rectification, erasure, restriction, portability, and objection are described.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N09",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Consent can be withdrawn at any time via unsubscribe link.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N10",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Right to lodge a complaint with a data protection supervisory authority.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N11",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "Automated decision-making is mentioned without logic or consequences.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N12",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Identity, contact, financial, and usage data.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N13",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Encryption, access controls, and audits.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N14",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Children's data is addressed with an age threshold (16+).",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Parhai Learning (Pvt) Ltd, 22-B Gulberg III, Lahore, Pakistan.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Hello@parhaipoint.example",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-03",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Consent is obtained before processing, and withdrawal is explained.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-04",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Access, correction, erasure, and data portability are described with a contact method.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-05",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Transfers abroad are disclosed with the destination's protection / consent.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Encryption, access controls, and audits are described.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Data is deleted or permanently destroyed when no longer required.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-08",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Breach notification within 72 hours to the regulator and affected people.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-09",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Sensitive data is collected with explicit consent (or a stated Sec. 15 condition).",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-10",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Age verification and parental/guardian consent are addressed.",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-11",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "Internal complaint channel and the right to complain to the Commission/regulator are stated.",
+   "verified": false
+  }
+ ]
+}

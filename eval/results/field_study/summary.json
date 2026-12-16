@@ -1,0 +1,90 @@
+{
+ "all": {
+  "sites_tried": 40,
+  "sites_scanned": 34,
+  "sites_with_trackers": 28,
+  "pct_with_trackers": 82.4,
+  "pct_tracking_cookie_before_consent": 70.6,
+  "pct_tracking_without_visible_consent_banner": 78.6,
+  "pct_no_policy_found": 11.8,
+  "tracker_flows": 75,
+  "flows_named": 21,
+  "pct_flows_named": 28.0,
+  "sites_with_trackers_and_policy": 27,
+  "pct_policies_naming_every_tracker": 14.8,
+  "pct_policies_naming_none": 51.9
+ },
+ "sectors": {
+  "Health": {
+   "sites_tried": 10,
+   "sites_scanned": 10,
+   "sites_with_trackers": 7,
+   "pct_with_trackers": 70.0,
+   "pct_tracking_cookie_before_consent": 60.0,
+   "pct_tracking_without_visible_consent_banner": 100.0,
+   "pct_no_policy_found": 20.0,
+   "tracker_flows": 17,
+   "flows_named": 4,
+   "pct_flows_named": 23.5,
+   "sites_with_trackers_and_policy": 7,
+   "pct_policies_naming_every_tracker": 14.3,
+   "pct_policies_naming_none": 42.9
+  },
+  "Banking and fintech": {
+   "sites_tried": 10,
+   "sites_scanned": 5,
+   "sites_with_trackers": 5,
+   "pct_with_trackers": 100.0,
+   "pct_tracking_cookie_before_consent": 100.0,
+   "pct_tracking_without_visible_consent_banner": 80.0,
+   "pct_no_policy_found": 0.0,
+   "tracker_flows": 11,
+   "flows_named": 0,
+   "pct_flows_named": 0.0,
+   "sites_with_trackers_and_policy": 5,
+   "pct_policies_naming_every_tracker": 0.0,
+   "pct_policies_naming_none": 100.0
+  },
+  "Software exporters": {
+   "sites_tried": 10,
+   "sites_scanned": 10,
+   "sites_with_trackers": 8,
+   "pct_with_trackers": 80.0,
+   "pct_tracking_cookie_before_consent": 60.0,
+   "pct_tracking_without_visible_consent_banner": 37.5,
+   "pct_no_policy_found": 10.0,
+   "tracker_flows": 23,
+   "flows_named": 13,
+   "pct_flows_named": 56.5,
+   "sites_with_trackers_and_policy": 7,
+   "pct_policies_naming_every_tracker": 28.6,
+   "pct_policies_naming_none": 28.6
+  },
+  "Online shops": {
+   "sites_tried": 10,
+   "sites_scanned": 9,
+   "sites_with_trackers": 8,
+   "pct_with_trackers": 88.9,
+   "pct_tracking_cookie_before_consent": 77.8,
+   "pct_tracking_without_visible_consent_banner": 100.0,
+   "pct_no_policy_found": 11.1,
+   "tracker_flows": 24,
+   "flows_named": 4,
+   "pct_flows_named": 16.7,
+   "sites_with_trackers_and_policy": 8,
+   "pct_policies_naming_every_tracker": 12.5,
+   "pct_policies_naming_none": 50.0
+  }
+ },
+ "companies": {
+  "Google": 27,
+  "Meta": 19,
+  "Microsoft": 11,
+  "TikTok": 6,
+  "HubSpot": 4,
+  "LinkedIn": 4,
+  "Hotjar": 2,
+  "Snapchat": 1,
+  "X (Twitter)": 1
+ }
+}

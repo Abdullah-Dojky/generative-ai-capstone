@@ -46,8 +46,8 @@ come from code and not from a model.
 ### 2.2 MCP server
 
 `nigran/mcp_server.py` is an MCP server (`nigran-regulatory`, MCP Python SDK 2.3, stdio transport) with
-seven tools: `list_frameworks`, `search_regulations`, `get_provision`, `get_checklist`,
-`check_for_updates`, `sync_regulations` and `audit_document`, plus a `regulation://{framework}/{ref}`
+eight tools: `list_frameworks`, `search_regulations`, `get_provision`, `get_checklist`,
+`check_for_updates`, `sync_regulations`, `audit_document` and `scan_website`, plus a `regulation://{framework}/{ref}`
 resource. The agents never touch the knowledge base directly. They call these tools through
 `mcp_client.py`, the same way any other MCP client (Claude Desktop, an IDE) could. An audit makes
 about 12 to 30 MCP calls, and the UI lists each one with its arguments and timing.
@@ -129,14 +129,18 @@ The table shows how the design changed the numbers (same documents, same labels)
 
 | Version | Change | Accuracy | Strict | False compliance | False alarm | s / requirement |
 |---|---|---|---|---|---|---|
-| v1 | Baseline pipeline | 0.591 | 0.530 | 5 | 0 | 5.03 |
-| v2 | Keyword rerank, absence detector | 0.727 | 0.667 | 2 | 1 | 3.47 |
-| v2 with gemma3:4b auditor | Bigger model, same pipeline | 0.682 | 0.621 | 3 | 1 | 7.77 |
-| v3 | Critic: vague wording, keyword grounding | 0.758 | 0.682 | 1 | 0 | 4.78 |
-| v4 | Urdu keywords for every requirement | 0.788 | 0.727 | 1 | 0 | 4.28 |
+| v1 | Baseline pipeline | 0.591 | 0.530 | 13 | 0 | 5.03 |
+| v2 | Keyword rerank, absence detector | 0.727 | 0.667 | 10 | 1 | 3.47 |
+| v2 with gemma3:4b auditor | Bigger model, same pipeline | 0.682 | 0.621 | 17 | 1 | 7.77 |
+| v3 | Critic: vague wording, keyword grounding | 0.758 | 0.682 | 5 | 0 | 4.78 |
+| v4 | Urdu keywords for every requirement | 0.788 | 0.727 | 7 | 0 | 4.28 |
+| Current | Stricter quote check, Document Guard | 0.818 | 0.742 | 4 | 0 | 5.18 |
 
-v4 is the final version. A last full run after the coordinator and report-writer fixes gave the same
-accuracy (0.788, strict 0.727, 1 false compliance). Its timing is not counted, because a chat test was
+These counts were corrected in December 2026. Earlier versions of this report counted only some of the
+wrong "met" verdicts (for example 1 instead of 7 for v4).
+
+A full run of v4 after the coordinator and report-writer fixes gave the same
+accuracy (0.788, strict 0.727, 7 false compliance). Its timing is not counted, because a chat test was
 using the same Ollama server during that run.
 
 Other results: document type 5 of 5 correct, framework recall 1.0, and every "met" or "partial" verdict
@@ -144,7 +148,7 @@ quoted text that really exists in the document (grounded = 1.0).
 
 The biggest gains came from the pipeline, not the model. Swapping the 1.7B auditor for a 4B one made
 accuracy worse and doubled the time. Better retrieval, the absence detector and the Critic took accuracy
-from 0.59 to 0.79 and false compliance from 5 to 1.
+from 0.59 to 0.79 and false compliance from 13 to 7.
 
 What still goes wrong:
 
@@ -154,8 +158,25 @@ What still goes wrong:
   gold label is "partial".
 * "partial" versus "missing" on topics that are mentioned only in passing.
 
-There are 21 automated tests (`pytest -q`). They cover language detection, parsing, retrieval fusion,
+There are 62 automated tests (`pytest -q`). They cover language detection, parsing, retrieval fusion,
 quote verification, risk levels, checklist integrity and the MCP tools over a real stdio connection.
+
+### 6.1 Comparison with one prompt, a new document, and the website study
+
+We also ran a single-prompt baseline, a new 25-label document that was never used for tuning, a prompt
+injection test and a study of 40 Pakistani websites. The tables and their limits are in
+[defence.md](defence.md) and [threat_model.md](threat_model.md). On the new document Nigran scored 0.60
+with 1 wrong "met". This is lower than on the 5 tuning documents and is the more honest number.
+
+### 6.2 Reality Check
+
+`nigran/website.py` opens a site in a clean browser, clicks nothing, and records outside companies,
+cookies, form fields and the privacy policy. `agents/reality.py` then compares each recorded company with
+the policy (named, described in general words, or not disclosed) and looks for promises the facts
+contradict. It uses rules and no LLM. On 22 hand-labelled sentences the first version of the rules and
+qwen3:1.7b both caught all 10 broken promises, but the model also accused all 12 honest sentences and the
+rules accused 1. The rules were improved afterwards using these sentences and real policies, so their
+present score on this set is not an independent test.
 
 ## 7. Speed
 
@@ -171,7 +192,8 @@ All of this runs on a 4-core laptop CPU with no GPU.
 
 ## 8. Limitations
 
-* It reads what a document says, not what a company does. It is a pre-audit, not legal advice.
+* The audit reads what a document says. Reality Check adds one visit to the website, but it cannot see
+  inside a company's systems. It is a pre-audit, not legal advice.
 * The PDPB is still a draft. When the final Act is published, `sync_regulations` and the checklist both
   need updating.
 * The gold set is small (66 labels, 5 documents) and was labelled by us, so the numbers show the trend

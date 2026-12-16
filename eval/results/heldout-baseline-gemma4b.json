@@ -1,0 +1,353 @@
+{
+ "summary": {
+  "model": "gemma3:4b",
+  "embed": "none (single prompt)",
+  "requirements": 25,
+  "coordinator_mode": "gold_overrides",
+  "accuracy": 0.52,
+  "strict_accuracy": 0.48,
+  "false_compliance": 1,
+  "false_alarm": 2,
+  "not_evaluated": 0,
+  "grounded": 1.0,
+  "unverifiable_quotes": 0,
+  "seconds_total": 195.2,
+  "seconds_per_requirement": 7.81
+ },
+ "documents": [
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "seconds": 195.2,
+   "n": 25,
+   "accuracy": 0.52
+  }
+ ],
+ "rows": [
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N01",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Parhai Point is an online tutoring app run by Parhai Learning (Pvt) Ltd, 22-B Gulberg III, Lahore, Pakistan.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N02",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N03",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "For students we hold name, age, school year, email address, lesson recordings, quiz marks and messages sent to tutors. For tutors we hold name, CNIC number, degree certificates, bank account number and hourly rate.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N04",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "By creating an account you agree to this policy.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N05",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "Lesson video is carried by our video hosting provider. Payments are handled by our payment processor and by banks.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N06",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Lesson recordings are deleted 60 days after the lesson. All other account information is deleted 12 months after the account is closed, and tutor payment records after 6 years.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N08",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "met",
+   "correct": false,
+   "strict": false,
+   "quote": "You can ask to see the information we hold about you, have mistakes corrected, or have your account and its information deleted.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N09",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "partial",
+   "correct": false,
+   "strict": false,
+   "quote": "You can ask to see the information we hold about you, have mistakes corrected, or have your account and its information deleted.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N10",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "partial",
+   "correct": true,
+   "strict": true,
+   "quote": "If you are unhappy with how we handled your information, email our manager at manager@parhaipoint.example and we will reply within 10 days.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N11",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N12",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "For students we hold name, age, school year, email address, lesson recordings, quiz marks and messages sent to tutors. For tutors we hold name, CNIC number, degree certificates, bank account number and hourly rate.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N13",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Information is encrypted with TLS in transit and AES-256 on our servers.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "GDPR-N14",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "We ask for the date of birth at sign-up. If a student is under 16, the account stays locked until a parent or guardian approves it from their own email and confirms their identity with a one-time code.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-01",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-02",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-03",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-04",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "You can ask to see the information we hold about you, have mistakes corrected, or have your account and its information deleted.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-05",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-06",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-07",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "Lesson recordings are deleted 60 days after the lesson. All other account information is deleted 12 months after the account is closed, and tutor payment records after 6 years.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-08",
+   "gold": "missing",
+   "acceptable": [
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": true,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-09",
+   "gold": "partial",
+   "acceptable": [
+    "partial",
+    "missing"
+   ],
+   "pred": "missing",
+   "correct": true,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-10",
+   "gold": "met",
+   "acceptable": [
+    "met"
+   ],
+   "pred": "met",
+   "correct": true,
+   "strict": true,
+   "quote": "We ask for the date of birth at sign-up. If a student is under 16, the account stays locked until a parent or guardian approves it from their own email and confirms their identity with a one-time code.",
+   "verified": true
+  },
+  {
+   "doc": "tutoring_app_privacy_policy.md",
+   "req": "PDPB-11",
+   "gold": "partial",
+   "acceptable": [
+    "partial"
+   ],
+   "pred": "missing",
+   "correct": false,
+   "strict": false,
+   "quote": "",
+   "verified": false
+  }
+ ]
+}

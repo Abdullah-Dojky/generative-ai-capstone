@@ -80,6 +80,16 @@ def sync_regulations(framework: str = "") -> str:
 
 
 @server.tool()
+def scan_website(url: str) -> str:
+    """Open a public website in a clean headless browser, click nothing, and record what it really does.
+
+    Returns the third parties contacted, known trackers, cookies set before consent, the personal data its forms
+    ask for, and the text of its privacy policy. Private network addresses are refused.
+    """
+    return _j(regtools.scan_website(url))
+
+
+@server.tool()
 def audit_document(file_path: str, frameworks: str = "", language: str = "en") -> str:
     """Run the full Nigran multi-agent compliance audit on a local file (PDF, DOCX, TXT, MD, HTML).
 

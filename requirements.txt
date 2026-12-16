@@ -8,6 +8,7 @@ pymupdf>=1.24          # PDF parsing
 python-docx>=1.2       # DOCX parsing
 requests>=2.32
 beautifulsoup4>=4.12   # HTML / law page parsing
+playwright>=1.60       # real browser visits for the Reality Check (uses installed Edge or Chrome)
 lxml>=5.0
 pydantic>=2.10
 pytest>=8.0

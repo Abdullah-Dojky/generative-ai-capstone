@@ -1,0 +1,8 @@
+{"_about": "Held-out test. The document and labels were written before any system was run on it, and nothing in the pipeline was tuned on it. GDPR-C02 is left out because no special-category data is collected.",
+ "documents": [{"file": "tutoring_app_privacy_policy.md", "doc_type": "privacy_notice", "frameworks": ["GDPR", "PDPB"], "coordinator_must_include": ["PDPB"],
+ "labels": {
+ "GDPR-N01": ["met"], "GDPR-N02": ["missing"], "GDPR-N03": ["met"], "GDPR-N04": ["partial"], "GDPR-N05": ["met"], "GDPR-N06": ["partial"],
+ "GDPR-N07": ["met"], "GDPR-N08": ["partial"], "GDPR-N09": ["missing"], "GDPR-N10": ["partial"], "GDPR-N11": ["partial"], "GDPR-N12": ["met"],
+ "GDPR-N13": ["met"], "GDPR-N14": ["met"],
+ "PDPB-01": ["partial"], "PDPB-02": ["met"], "PDPB-03": ["partial"], "PDPB-04": ["met"], "PDPB-05": ["partial"], "PDPB-06": ["met"],
+ "PDPB-07": ["met"], "PDPB-08": ["missing"], "PDPB-09": ["partial", "missing"], "PDPB-10": ["met"], "PDPB-11": ["partial"]}}]}
