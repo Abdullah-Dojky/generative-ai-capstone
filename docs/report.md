@@ -61,11 +61,11 @@ start, so the app still works.
 
 | Law | Source | Units | Chunks |
 |---|---|---|---|
-| GDPR | gdpr-info.eu, one page per article (EUR-Lex blocks bots) | 99 articles | 300 |
-| HIPAA | eCFR versioner API, 45 CFR Parts 160 and 164 | 96 sections | 534 |
+| GDPR | gdpr-info.eu, one page per article (EUR-Lex blocks bots) | 99 articles | 309 |
+| HIPAA | eCFR versioner API, 45 CFR Parts 160 and 164 | 101 sections | 546 |
 | PDPB 2023 | MoITT draft PDF (via a Wayback snapshot, the original link is dead) | 59 sections | 126 |
 
-On top of the raw law text there is a hand-written checklist of 46 requirements (`checklists.py`). Each
+On top of the raw law text there is a hand-written checklist of 51 requirements (23 GDPR, 17 HIPAA, 11 PDPB) (`checklists.py`). Each
 one has the legal reference, a severity, the document types it applies to, a rubric (what counts as met
 and as partial), search queries, English and Urdu keywords, and the title and fix in all three languages.
 Storing the structured parts in three languages means statuses and fixes are never machine-translated.
@@ -158,7 +158,7 @@ What still goes wrong:
   gold label is "partial".
 * "partial" versus "missing" on topics that are mentioned only in passing.
 
-There are 62 automated tests (`pytest -q`). They cover language detection, parsing, retrieval fusion,
+There are 76 automated tests (`pytest -q`). They cover language detection, parsing, retrieval fusion,
 quote verification, risk levels, checklist integrity and the MCP tools over a real stdio connection.
 
 ### 6.1 Comparison with one prompt, a new document, and the website study
@@ -271,7 +271,7 @@ agent, RAG and MCP design against the work required.
 | Evaluator and dashboard | The saved run displayed one false compliance and silently skipped absent predictions. | The saved-run test displays seven on the same 66 rows. New runs retain every labelled requirement. | Full baseline and post-change runs stopped at missing `rank_bm25`. Streamlit rendering is unverified. |
 | Clause Rewriter | Findings offered a checklist remediation tip. | A separate, on-demand draft receives the retrieved law and original passages and goes through a second Critic call. Five automated tests use controlled Ollama responses. | Draft latency and natural-language quality need a live Ollama run. Ordinary audits invoke zero rewrite calls. |
 | Model benchmark | Roman Urdu was tested only as a source for English translation. | The probe now also captures a Roman Urdu prose sample, citation retention, generation time, and incorrect met predictions. | Ollama warmup still blocks model measurements. |
-| Regulatory rebuild | A clean default rebuild called live fetchers despite 254 bundled provisions. This could block offline setup or change the text between embedding benchmarks. | The default path uses processed snapshots when present. Tests confirm all 46 checklist references resolve in the bundled corpus and explicit refresh still calls the fetcher. | Building the live Chroma index still requires the project's dependencies and local embeddings. |
+| Regulatory rebuild | A clean default rebuild called live fetchers despite 254 bundled provisions. This could block offline setup or change the text between embedding benchmarks. | The default path uses processed snapshots when present. Tests confirm all checklist references resolve in the bundled corpus and explicit refresh still calls the fetcher. | Building the live Chroma index still requires the project's dependencies and local embeddings. |
 | Scope preview | Users could override the Coordinator but could not inspect its proposal before running an audit. | The optional preview exposes exact keyword excerpts and can populate the editable override controls. It uses the existing Coordinator decision rules and requires one separate local model call when requested. | Accuracy and latency of live scope previews require Ollama. |
 | Document comparison | Reviewing two document revisions required reading both audit exports manually. | The comparison identifies improved and regressed verdicts from paired audit results and separates changes in scope or regulatory evidence. It does not run inference. | Unit tests pass. Live Streamlit rendering remains unverified. |
 | Windows setup | A failed dependency install, model download, or index build could reach the success message. | Setup validates the Python version and stops with a failure exit code at the failing command. | The success path needs Python 3.11+, a package source, and Ollama. |

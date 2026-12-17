@@ -24,7 +24,7 @@ Resource template: `regulation://{framework}/{ref}`.
 | Framework | Source | Notes |
 |---|---|---|
 | GDPR | gdpr-info.eu (official text of Regulation (EU) 2016/679), one page per article | EUR-Lex blocks automated clients with a bot challenge |
-| HIPAA | `https://www.ecfr.gov/api/versioner/v1/` (45 CFR Parts 160 and 164, Subparts A, C, D, E) | The versions endpoint gives the latest amendment date, used by `check_for_updates` |
+| HIPAA | `https://www.ecfr.gov/api/versioner/v1/` (45 CFR Parts 160 and 164, Part 160 Subparts A to E, Part 164 Subparts A, C, D, E) | The versions endpoint gives the latest amendment date, used by `check_for_updates` |
 | PDPB | MoITT "Final Draft Personal Data Protection Bill, May 2023" (archived PDF) | A draft bill, not yet enacted law |
 
 ## Run it on its own

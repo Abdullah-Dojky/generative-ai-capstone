@@ -1,17 +1,17 @@
 {
  "GDPR": {
-  "hash": "24d1df70a2bbf27f",
+  "hash": "3a91beaaa3f81a18",
   "provisions": 99,
-  "chunks": 300,
-  "indexed": "2026-12-15 20:26",
+  "chunks": 309,
+  "indexed": "2026-12-16 11:20",
   "source": "https://gdpr-info.eu/ (official text of Regulation (EU) 2016/679)",
   "amended": ""
  },
  "HIPAA": {
-  "hash": "900cc520d98fd3e0",
-  "provisions": 96,
-  "chunks": 534,
-  "indexed": "2026-12-15 20:32",
+  "hash": "ba10f8acb39ac6e0",
+  "provisions": 101,
+  "chunks": 546,
+  "indexed": "2026-12-16 11:21",
   "source": "https://www.ecfr.gov/ (Electronic Code of Federal Regulations API)",
   "amended": "2026-11-19"
  },

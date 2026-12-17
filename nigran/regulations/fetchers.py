@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 
 from .. import config
 
@@ -90,24 +90,58 @@ def _gdpr_html_to_text(html: str) -> tuple[str, str]:
         return title, ""
     for bad in body.select("script, style, .footnotes, sup"):
         bad.decompose()
+    for nav in body.find_all("div", recursive=False):  # recitals, page navigation
+        nav.decompose()
     lines: list[str] = []
-    top = body.find("ol", recursive=False)
-    # Numbered paragraphs (ol > li), each may contain a lettered list (ol > li).
-    def walk(ol, depth=0, style="num"):
-        for i, li in enumerate(ol.find_all("li", recursive=False), 1):
-            sub = li.find("ol")
-            if sub:
-                sub.extract()
-            label = f"{i}." if depth == 0 else f"({chr(96 + i)})" if depth == 1 else f"({_roman(i)})"
-            text = li.get_text(" ", strip=True)
-            lines.append(("    " * depth) + f"{label} {text}")
-            if sub:
-                walk(sub, depth + 1)
-    if top is not None:
-        walk(top)
-    else:
-        for p in body.find_all(["p", "li"]):
-            lines.append(p.get_text(" ", strip=True))
+
+    def add(depth: int, text: str, label: str = "") -> None:
+        text = re.sub(r"\s+", " ", text).strip()
+        if text:
+            lines.append("    " * depth + (f"{label} " if label else "") + text)
+
+    # Read every block in page order. The site's markup is uneven: some lists are wrapped in
+    # extra empty <ol> layers (Art. 6, 14) and Art. 28 closes its main list too early, which
+    # leaves paragraphs 4-10 as loose <li> tags. `count` carries the numbering across both.
+    def walk(node, depth: int, count: list[int]) -> None:
+        for el in node.children:
+            name = getattr(el, "name", None)
+            if name == "li":
+                count[0] += 1
+                i = count[0]
+                item(el, depth, f"{i}." if depth == 0 else f"({chr(96 + i)})" if depth == 1 else f"({_roman(i)})")
+            elif name in ("ol", "ul"):
+                walk(el, depth, count)
+            elif name:
+                add(depth, el.get_text(" ", strip=True))
+            elif type(el) is NavigableString:
+                add(depth, str(el))
+
+    def item(li, depth: int, label: str) -> None:
+        buf: list[str] = []
+
+        def flush() -> None:
+            nonlocal label
+            if "".join(buf).strip():
+                add(depth, " ".join(buf), label)
+                label = ""
+            buf.clear()
+
+        for el in li.children:
+            name = getattr(el, "name", None)
+            if name in ("ol", "ul"):
+                flush()
+                walk(el, depth + 1, [0])
+            elif name == "p":
+                flush()
+                add(depth, el.get_text(" ", strip=True), label)
+                label = ""
+            elif name:
+                buf.append(el.get_text(" ", strip=True))
+            elif type(el) is NavigableString:
+                buf.append(str(el).strip())
+        flush()
+
+    walk(body, 0, [0])
     text = "\n".join(l for l in lines if l.strip())
     text = re.sub(r"\s+([,.;:)])", r"\1", text)
     text = re.sub(r"\(\s+", "(", text)
@@ -146,7 +180,7 @@ def fetch_gdpr(refresh: bool = False, delay: float = 0.25) -> list[dict]:
 # ------------------------------------------------------------------ HIPAA (eCFR)
 ECFR_VERSIONS = "https://www.ecfr.gov/api/versioner/v1/versions/title-45.json?part={part}"
 ECFR_FULL = "https://www.ecfr.gov/api/versioner/v1/full/{date}/title-45.xml?part={part}"
-HIPAA_SUBPARTS = {"160": {"A", "C", "D", "E"}, "164": {"A", "C", "D", "E"}}
+HIPAA_SUBPARTS = {"160": {"A", "B", "C", "D", "E"}, "164": {"A", "C", "D", "E"}}
 
 
 def ecfr_latest_date(part: str) -> str:

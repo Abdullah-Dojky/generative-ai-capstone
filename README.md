@@ -26,10 +26,10 @@ tracking companies before any click, and the policies named the company in 21 of
 | | Covered |
 |---|---|
 | 🇪🇺 **GDPR** | Regulation (EU) 2016/679, all 99 articles |
-| 🇺🇸 **HIPAA** | 45 CFR Parts 160 and 164 (Privacy, Security and Breach Notification Rules), **live from the eCFR API** |
+| 🇺🇸 **HIPAA** | 45 CFR Parts 160 and 164 (Privacy, Security and Breach Notification Rules), 101 sections, **live from the eCFR API**. Not included: Part 162 (electronic billing formats) and the summary table in Appendix A of the Security Rule |
 | 🇵🇰 **PDPB** | Pakistan Personal Data Protection Bill 2023 (MoITT final draft), all 59 sections |
 | Documents | privacy policies / notices, intake & consent forms, contracts (DPA, BAA, vendor agreements) |
-| Checklist | 46 strict requirements, each tied to a provision, a grading rubric and a fix in 3 languages |
+| Checklist | 51 strict requirements, each tied to a provision, a grading rubric and a fix in 3 languages |
 
 ---
 
@@ -199,7 +199,7 @@ nigran/
   agents/                     coordinator, analyst, researcher, auditor, critic, risk, reporter, qa,
                               translator, prompts
   regulations/fetchers.py     live fetchers (gdpr-info.eu, eCFR API, MoITT PDF)
-  regulations/checklists.py   46 requirements with rubric, citation, severity, trilingual fixes
+  regulations/checklists.py   51 requirements with rubric, citation, severity, trilingual fixes
 data/samples/                 5 fictional test documents (one in Urdu)
 data/demo_site/               fictional clinic website for the Reality Check demo (works offline)
 eval/                         gold labels, evaluation runner, results

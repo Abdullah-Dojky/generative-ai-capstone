@@ -65,11 +65,13 @@ class RegulationKB:
             t0 = time.time()
             provs = fetchers.fetch_all(refresh=refresh, frameworks=[fw])[fw]
             digest = _hash(provs)
-            if man.get(fw, {}).get("hash") == digest and self._count(fw) > 0:
-                report[fw] = {"status": "unchanged", "provisions": len(provs), "chunks": self._count(fw)}
+            chunks = chunk_provisions(provs)
+            # Compare with the index itself: the manifest comes with the repo, so after a `git pull`
+            # it can describe newer law text than the index on this computer holds.
+            if self._indexed(fw) == {c["id"]: c["text"] for c in chunks}:
+                report[fw] = {"status": "unchanged", "provisions": len(provs), "chunks": len(chunks)}
                 progress(f"{fw}: unchanged ({len(provs)} provisions)")
                 continue
-            chunks = chunk_provisions(provs)
             progress(f"{fw}: embedding {len(chunks)} chunks with {config.EMBED_MODEL} ...")
             vecs = llm.embed([c["text"] for c in chunks], kind="doc")
             with self._lock:
@@ -90,8 +92,9 @@ class RegulationKB:
         self._load_sparse()
         return report
 
-    def _count(self, fw: str) -> int:
-        return len(self.col.get(where={"framework": fw}, include=[])["ids"])
+    def _indexed(self, fw: str) -> dict[str, str]:
+        data = self.col.get(where={"framework": fw}, include=["documents"])
+        return dict(zip(data["ids"], data["documents"]))
 
     def _load_sparse(self):
         data = self.col.get(include=["documents", "metadatas"])

@@ -2,7 +2,7 @@
 
 1. Starts a dedicated Ollama server on port 11435 with OLLAMA_NUM_PARALLEL=4 (about 2x faster audits on CPU,
    because the auditor agents run in parallel). Your normal Ollama on 11434 is left untouched.
-2. Builds the regulatory knowledge base the first time.
+2. Builds the regulatory knowledge base the first time, or when the stored law text has changed.
 3. Launches the Streamlit app.
 
     python run.py
@@ -46,10 +46,9 @@ def main():
         print("Fast Ollama server:", "running on " + fast if up(fast) else "not available - using default Ollama")
     sys.path.insert(0, str(ROOT))
     from nigran.kb import get_kb
-    kb = get_kb()
-    if not kb.docs:
-        print("Building the regulatory knowledge base (first run, ~2 minutes)...")
-        kb.build()
+    # Builds the index on the first run, and again only for a law whose stored text has changed.
+    print("Checking the regulatory knowledge base (the first build takes several minutes)...")
+    get_kb().build()
     subprocess.call([sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py"),
                      "--server.headless", "false", "--browser.gatherUsageStats", "false"], cwd=ROOT)
 
