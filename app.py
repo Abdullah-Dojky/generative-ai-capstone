@@ -77,17 +77,66 @@ EXAMPLES = {
 # ----------------------------------------------------------------------------- styling
 st.markdown("""
 <style>
-.block-container{padding-top:1.4rem}
+:root{--navy:#1D3A66;--deep:#12284B;--gold:#B8892B;--gold2:#E9C872;--cream:#FBF4DE;--line:#DDE3EC;--ink:#1F2937;--muted:#5B6779}
+html,body,[class*="css"],.stApp{font-family:'Segoe UI',system-ui,sans-serif}
+.block-container{padding-top:1.6rem;padding-bottom:3rem;max-width:1180px}
+header[data-testid="stHeader"]{background:transparent}
+#MainMenu,footer,[data-testid="stStatusWidget"],[data-testid="stDecoration"]{visibility:hidden;height:0}
+h1,h2,h3,h4{font-family:'Bahnschrift','Segoe UI',sans-serif;color:var(--deep);letter-spacing:.1px}
+/* header */
+.hero{position:relative;background:linear-gradient(120deg,var(--deep) 0%,var(--navy) 70%,#2A4F86 100%);color:#fff;padding:1.5rem 1.8rem 1.35rem;border-radius:16px;
+ margin-bottom:1.1rem;box-shadow:0 10px 30px rgba(18,40,75,.18);overflow:hidden;border-bottom:4px solid var(--gold)}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(233,200,114,.22),transparent 70%)}
+.hero .brand{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.hero h1{color:#fff;margin:0;font-size:2.05rem;font-weight:700;line-height:1.1}
+.hero .ur{font-family:'Urdu Typesetting','Jameel Noori Nastaleeq',serif;color:var(--gold2);font-size:2.1rem;line-height:1}
+.hero .kicker{color:var(--gold2);font:600 .78rem 'Bahnschrift','Segoe UI';letter-spacing:.14em;text-transform:uppercase;margin-bottom:.35rem}
+.hero p{margin:.5rem 0 .8rem;opacity:.9;max-width:780px;font-size:1rem;line-height:1.5}
+.chips span{display:inline-block;margin:.15rem .35rem .15rem 0;padding:.22rem .7rem;border-radius:999px;font-size:.78rem;background:rgba(255,255,255,.1);
+ border:1px solid rgba(233,200,114,.45);color:#F5E7C4}
+/* tabs */
+.stTabs [data-baseweb="tab-list"]{gap:.35rem;border-bottom:1px solid var(--line)}
+.stTabs [data-baseweb="tab"]{height:2.7rem;padding:0 1rem;border-radius:10px 10px 0 0;font-weight:600;color:var(--muted)}
+.stTabs [aria-selected="true"]{color:var(--deep)!important;background:#fff}
+.stTabs [data-baseweb="tab-highlight"]{background:var(--gold);height:3px}
+.stTabs [data-baseweb="tab-panel"]{padding-top:1.2rem}
+/* cards */
+[data-testid="stMetric"]{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:12px;padding:.85rem 1rem;box-shadow:0 2px 6px rgba(18,40,75,.05)}
+[data-testid="stMetricLabel"] p{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+[data-testid="stMetricValue"]{color:var(--deep);font-family:'Bahnschrift','Segoe UI';font-weight:700}
+[data-testid="stExpander"] details{background:#fff;border:1px solid var(--line);border-radius:12px}
+[data-testid="stExpander"] summary:hover{color:var(--navy)}
+[data-testid="stFileUploaderDropzone"]{background:#fff;border:1.5px dashed #B7C3D6;border-radius:12px}
+.stButton>button,.stDownloadButton>button{border-radius:10px;font-weight:600;border:1px solid #C9D3E2}
+.stButton>button[kind="primary"]{background:linear-gradient(120deg,var(--deep),var(--navy));border:0;box-shadow:0 4px 12px rgba(29,58,102,.25)}
+.stButton>button[kind="primary"]:hover{background:var(--gold);color:#fff}
+.stButton>button[kind="primary"] p{color:#fff}
+.stButton>button[kind="primary"]:disabled{background:#C9D3E2;box-shadow:none}.stButton>button[kind="primary"]:disabled p{color:#5B6779}
+[data-testid="stProgress"] div[role="progressbar"]>div>div{background:var(--gold)}
+[data-testid="stAlert"]{border-radius:12px}
+hr{border-color:var(--line)}
+/* sidebar */
+[data-testid="stSidebar"]{background:linear-gradient(180deg,var(--deep),#17325C);}
+[data-testid="stSidebar"] *{color:#E6ECF5}
+[data-testid="stSidebar"] code{background:rgba(255,255,255,.1);color:var(--gold2)}
+[data-testid="stSidebar"] .stButton>button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25)}
+[data-testid="stSidebar"] .stButton>button p{color:#fff}
+[data-testid="stSidebar"] hr{border-color:rgba(255,255,255,.15)}
+.side-h{font:600 .74rem 'Bahnschrift','Segoe UI';letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)!important;margin:.2rem 0 .5rem}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:.38rem 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.86rem}
+.stat b{font-weight:500}.stat i{font-style:normal;font-size:.76rem;color:var(--gold2)!important;font-family:Consolas,monospace}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin-right:.5rem;box-shadow:0 0 0 3px rgba(74,222,128,.18)}
+.dot.off{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.2)}
+/* existing pieces */
 .urdu, .urdu *{direction:rtl;text-align:right;font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu','Urdu Typesetting','Segoe UI',sans-serif;line-height:2.1;font-size:1.08rem}
-.hero{background:linear-gradient(135deg,#0f3d3e 0%,#14625f 60%,#1f8a70 100%);color:#fff;padding:1.2rem 1.5rem;border-radius:14px;margin-bottom:1rem}
-.hero h1{color:#fff;margin:0;font-size:1.75rem}.hero p{margin:.35rem 0 0;opacity:.92}
-.pill{display:inline-block;padding:.12rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600;margin-right:.25rem}
-.met{background:#dcfce7;color:#166534}.partial{background:#fef3c7;color:#92400e}.missing{background:#fee2e2;color:#991b1b}
-.sev-critical{background:#7f1d1d;color:#fff}.sev-high{background:#c2410c;color:#fff}.sev-medium{background:#ca8a04;color:#fff}.sev-low{background:#64748b;color:#fff}
-.agent{display:inline-block;padding:.35rem .7rem;margin:.15rem;border-radius:8px;background:#f1f5f9;color:#475569;font-size:.85rem;border:1px solid #e2e8f0}
-.agent.on{background:#14625f;color:#fff;border-color:#14625f}.agent.done{background:#dcfce7;color:#166534;border-color:#86efac}
-.quote{border-left:3px solid #14625f;padding:.3rem .7rem;background:#f8fafc;border-radius:4px}
-.law{font-size:.88rem;color:#334155;background:#f8fafc;padding:.5rem .8rem;border-radius:6px;white-space:pre-wrap}
+.pill{display:inline-block;padding:.14rem .6rem;border-radius:999px;font-size:.76rem;font-weight:700;margin-right:.25rem}
+.met{background:#DCFCE7;color:#166534}.partial{background:#FEF3C7;color:#92400E}.missing{background:#FEE2E2;color:#991B1B}
+.sev-critical{background:#7F1D1D;color:#fff}.sev-high{background:#C2410C;color:#fff}.sev-medium{background:#CA8A04;color:#fff}.sev-low{background:#64748B;color:#fff}
+.agent{display:inline-block;padding:.38rem .8rem;margin:.15rem;border-radius:999px;background:#fff;color:var(--muted);font-size:.82rem;font-weight:600;border:1px solid var(--line)}
+.agent.on{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 0 0 4px rgba(29,58,102,.15)}
+.agent.done{background:var(--cream);color:#7D5C18;border-color:var(--gold2)}
+.quote{border-left:4px solid var(--gold);padding:.55rem .9rem;background:var(--cream);border-radius:0 8px 8px 0;color:#3B3220}
+.law{font-size:.86rem;color:#334155;background:#F4F7FB;border:1px solid var(--line);padding:.7rem .9rem;border-radius:10px;white-space:pre-wrap;max-height:320px;overflow:auto}
 </style>""", unsafe_allow_html=True)
 
 
@@ -115,19 +164,21 @@ def wrap(text: str, lng: str) -> str:
 
 # ----------------------------------------------------------------------------- sidebar
 with st.sidebar:
-    lang = st.radio("🌐 Language / زبان", list(LANGS), format_func=lambda k: LANGS[k], horizontal=False,
+    st.markdown('<div class="side-h">Language / زبان</div>', unsafe_allow_html=True)
+    lang = st.radio("Language", label_visibility="collapsed", options=list(LANGS), format_func=lambda k: LANGS[k], horizontal=False,
                     key="lang")
     st.divider()
     health = llm.health()
     tools = get_tools() if health["ollama"] else None
-    st.markdown("**System**")
-    st.markdown(f"{'🟢' if health['ollama'] else '🔴'} Ollama `{health.get('url', '')}`"
-                + (" · parallel x4" if health.get("parallel_server") else ""))
-    st.markdown(f"{'🟢' if health['llm'] else '🔴'} Agents LLM `{config.LLM_MODEL}`")
-    st.markdown(f"{'🟢' if health['embed'] else '🔴'} Embeddings `{config.EMBED_MODEL}`")
-    st.markdown(f"🟢 Writer (ur/roman) `{config.writer_model('ur')}`")
-    if tools is not None:
-        st.markdown(f"🟢 Regulatory tools via **{tools.transport}**")
+    def _stat(ok, name, val):
+        return f'<div class="stat"><b><span class="dot{"" if ok else " off"}"></span>{name}</b><i>{val}</i></div>'
+    st.markdown('<div class="side-h">System status</div>'
+                + _stat(health["ollama"], "Ollama", "parallel x4" if health.get("parallel_server") else "local")
+                + _stat(health["llm"], "Agents", config.LLM_MODEL)
+                + _stat(health["embed"], "Embeddings", config.EMBED_MODEL)
+                + _stat(True, "Urdu writer", config.writer_model("ur"))
+                + (_stat(True, "Law tools", tools.transport) if tools is not None else ""),
+                unsafe_allow_html=True)
     if not health["ollama"]:
         st.error("Ollama is not running. Start it (`ollama serve`) and reload.")
         st.stop()
@@ -137,12 +188,12 @@ with st.sidebar:
         st.stop()
     warm()
     st.divider()
-    st.markdown("**Knowledge base**")
     kb_info = tools.call("list_frameworks")["frameworks"]
-    for fw, info in kb_info.items():
-        st.caption(f"**{fw}** · {info.get('chunks', 0)} chunks · synced {info.get('indexed', 'never')}")
+    st.markdown('<div class="side-h">Law library</div>' + "".join(
+        _stat(True, fw, f"{info.get('chunks', 0)} passages") for fw, info in kb_info.items()), unsafe_allow_html=True)
+    st.write("")
     c1, c2 = st.columns(2)
-    if c1.button("Check updates", use_container_width=True):
+    if c1.button("Updates", use_container_width=True):
         with st.spinner("Asking live sources..."):
             st.session_state["updates"] = tools.call("check_for_updates")
     if c2.button("Sync laws", use_container_width=True):
@@ -152,12 +203,14 @@ with st.sidebar:
         with st.expander("Live source check", expanded=True):
             st.json(st.session_state["updates"])
 
-st.markdown(f'<div class="hero"><h1>🛡️ {t("title", lang)}</h1><p>{t("tagline", lang)}</p></div>',
-            unsafe_allow_html=True)
+st.markdown(f'''<div class="hero"><div class="kicker">Regulatory compliance &amp; audit agent</div>
+<div class="brand"><h1>Nigran AI</h1><span class="ur">نگران</span></div><p>{t("tagline", lang)}</p>
+<div class="chips"><span>GDPR · HIPAA · Pakistan PDPB</span><span>7 AI agents</span><span>Website Reality Check</span>
+<span>English · اردو · Roman Urdu</span><span>Runs 100% on this laptop</span></div></div>''', unsafe_allow_html=True)
 if is_rtl(lang):
     st.markdown('<style>.hero{direction:rtl;text-align:right}</style>', unsafe_allow_html=True)
 
-tab_audit, tab_real, tab_chat, tab_laws, tab_how = st.tabs([L("tab_audit"), L("tab_real"), L("tab_chat"), L("tab_laws"), L("tab_how")])
+tab_audit, tab_real, tab_chat, tab_laws, tab_how = st.tabs([L(k).split(" ", 1)[1] for k in ("tab_audit", "tab_real", "tab_chat", "tab_laws", "tab_how")])
 
 AGENT_ORDER = ["Coordinator", "Document Analyst", "Regulatory Researcher", "Compliance Auditor", "Critic",
                "Risk Analyst", "Report Writer"]
@@ -536,8 +589,8 @@ with tab_laws:
 with tab_how:
     st.markdown("### Multi-agent workflow (LangGraph)")
     st.graphviz_chart("""
-digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#e6f2f1", color="#14625f", fontname="Segoe UI"];
- doc [label="Uploaded document\\n(EN / Urdu)", shape=note, fillcolor="#fff7e6"];
+digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#EEF2F8", color="#1D3A66", fontname="Segoe UI"];
+ doc [label="Uploaded document\\n(EN / Urdu)", shape=note, fillcolor="#FBF4DE"];
  C [label="1. Coordinator\\nlanguage, doc type,\\nwhich laws apply"];
  A [label="2. Document Analyst\\nclauses + multilingual\\nhybrid index"];
  R [label="3. Regulatory Researcher\\nRAG: law via MCP +\\ndocument evidence"];
@@ -545,11 +598,11 @@ digraph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#e6f
  K [label="5. Critic\\nverify quotes,\\nchallenge verdicts"];
  S [label="6. Risk Analyst\\nweighted score"];
  W [label="7. Report Writer\\nsummary in EN/UR/Roman"];
- M [label="MCP server\\nnigran-regulatory", shape=component, fillcolor="#eef2ff", color="#4338ca"];
- KB [label="ChromaDB + BM25\\nGDPR · HIPAA · PDPB", shape=cylinder, fillcolor="#eef2ff", color="#4338ca"];
+ M [label="MCP server\\nnigran-regulatory", shape=component, fillcolor="#F6EBCF", color="#B8892B"];
+ KB [label="ChromaDB + BM25\\nGDPR · HIPAA · PDPB", shape=cylinder, fillcolor="#F6EBCF", color="#B8892B"];
  live [label="Live sources\\neCFR API · gdpr-info.eu · MoITT", shape=folder, fillcolor="#f1f5f9"];
- doc -> C -> A -> R -> U -> K; K -> U [label="re-check\\n(max 1 round)", style=dashed, color="#b45309"];
- K -> S -> W; R -> M [dir=both, color="#4338ca"]; M -> KB; live -> KB [label="sync", style=dashed]; }
+ doc -> C -> A -> R -> U -> K; K -> U [label="re-check\\n(max 1 round)", style=dashed, color="#B8892B"];
+ K -> S -> W; R -> M [dir=both, color="#B8892B"]; M -> KB; live -> KB [label="sync", style=dashed]; }
 """)
     st.markdown("""
 | Layer | Choice | Why |
